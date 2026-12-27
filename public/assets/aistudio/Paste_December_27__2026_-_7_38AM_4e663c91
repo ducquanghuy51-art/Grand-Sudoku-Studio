@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAND SUDOKU 3D STUDIO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #f4f1ea;
+      --bg-panel: rgba(255, 255, 255, 0.88);
+      --border-panel: rgba(180, 150, 90, 0.35);
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --board-bg: #ebe5d5;
+      --board-border: #c5a059;
+      --box-bg: rgba(255, 253, 248, 0.92);
+      --box-border: #c5a059;
+      --cell-bg: #ffffff;
+      --cell-border: rgba(197, 160, 89, 0.28);
+      --cell-hover: rgba(197, 160, 89, 0.14);
+      --accent: #b8860b;
+      --accent-text: #ffffff;
+      --shadow-3d: 0 25px 50px -12px rgba(60, 45, 20, 0.28), 0 0 0 1px rgba(197, 160, 89, 0.4);
+      --font-display: 'Playfair Display', serif;
+      --cell-bg-hex: #ffffff;
+    }
+
+    /* ==================== THEME 1: IMPERIAL MARBLE ==================== */
+    body.theme-marble {
+      --bg-page: #f3efe6;
+      --bg-panel: rgba(255, 253, 248, 0.88);
+      --border-panel: rgba(197, 160, 89, 0.4);
+      --text-main: #1e2430;
+      --text-muted: #6b6659;
+      --board-bg: linear-gradient(135deg, #e7dec8 0%, #f7f3e8 50%, #dfd2b5 100%);
+      --board-border: #c59b43;
+      --box-bg: rgba(255, 252, 244, 0.95);
+      --box-border: #c59b43;
+      --cell-bg: #fffdf9;
+      --cell-bg-hex: #fffdf9;
+      --cell-border: rgba(197, 155, 67, 0.25);
+      --cell-hover: rgba(197, 155, 67, 0.14);
+      --accent: #b8860b;
+      --accent-text: #ffffff;
+      --shadow-3d: 0 28px 60px -15px rgba(92, 68, 22, 0.32), 0 0 0 2px rgba(197, 155, 67, 0.55);
+      --font-display: 'Playfair Display', serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(180, 140, 70, 0.12), transparent 45%),
+        repeating-linear-gradient(115deg, rgba(197, 160, 89, 0.04) 0px, rgba(197, 160, 89, 0.04) 2px, transparent 2px, transparent 24px),
+        #f3efe6;
+    }
+
+    /* ==================== THEME 2: CYBERPUNK NEON ==================== */
+    body.theme-cyberpunk {
+      --bg-page: #070914;
+      --bg-panel: rgba(13, 18, 36, 0.86);
+      --border-panel: rgba(0, 240, 255, 0.3);
+      --text-main: #e2f1ff;
+      --text-muted: #7e93b8;
+      --board-bg: linear-gradient(135deg, #090d1f 0%, #111633 100%);
+      --board-border: #00f0ff;
+      --box-bg: rgba(12, 17, 38, 0.94);
+      --box-border: rgba(255, 0, 170, 0.65);
+      --cell-bg: #0c1228;
+      --cell-bg-hex: #0c1228;
+      --cell-border: rgba(0, 240, 255, 0.2);
+      --cell-hover: rgba(0, 240, 255, 0.16);
+      --accent: #00e5ff;
+      --accent-text: #061020;
+      --shadow-3d: 0 25px 60px -10px rgba(0, 240, 255, 0.24), 0 0 28px rgba(255, 0, 170, 0.22);
+      --font-display: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 240, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(255, 0, 170, 0.14), transparent 45%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        #070914;
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+    }
+
+    /* ==================== THEME 3: ZEN HINOKI & WASHI ==================== */
+    body.theme-zen {
+      --bg-page: #ede5d4;
+      --bg-panel: rgba(250, 246, 237, 0.92);
+      --border-panel: rgba(156, 122, 84, 0.35);
+      --text-main: #352b22;
+      --text-muted: #7d6d5c;
+      --board-bg: linear-gradient(135deg, #c9a679 0%, #d8ba91 50%, #be9869 100%);
+      --board-border: #8b6642;
+      --box-bg: #f8f3e6;
+      --box-border: #9a744d;
+      --cell-bg: #faf6eb;
+      --cell-bg-hex: #faf6eb;
+      --cell-border: rgba(139, 102, 66, 0.24);
+      --cell-hover: rgba(139, 102, 66, 0.12);
+      --accent: #7a5837;
+      --accent-text: #ffffff;
+      --shadow-3d: 0 24px 48px -12px rgba(74, 52, 31, 0.3), 0 0 0 2px rgba(139, 102, 66, 0.45);
+      --font-display: 'Inter', sans-serif;
+      background:
+        repeating-linear-gradient(90deg, rgba(139, 102, 66, 0.04) 0px, rgba(139, 102, 66, 0.04) 3px, transparent 3px, transparent 18px),
+        radial-gradient(circle at 50% 0%, rgba(255, 250, 238, 0.8), transparent 65%),
+        #e8dec9;
+    }
+
+    /* ==================== THEME 4: FROSTED GLASSMORPHISM ==================== */
+    body.theme-glass {
+      --bg-page: #1b2342;
+      --bg-panel: rgba(255, 255, 255, 0.14);
+      --border-panel: rgba(255, 255, 255, 0.28);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.74);
+      --board-bg: rgba(255, 255, 255, 0.16);
+      --board-border: rgba(255, 255, 255, 0.48);
+      --box-bg: rgba(255, 255, 255, 0.12);
+      --box-border: rgba(255, 255, 255, 0.42);
+      --cell-bg: rgba(255, 255, 255, 0.15);
+      --cell-bg-hex: #3b4b7a;
+      --cell-border: rgba(255, 255, 255, 0.22);
+      --cell-hover: rgba(255, 255, 255, 0.26);
+      --accent: #38bdf8;
+      --accent-text: #0f172a;
+      --shadow-3d: 0 28px 60px -12px rgba(10, 15, 40, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      --font-display: 'Inter', sans-serif;
+      background: linear-gradient(-45deg, #1e1b4b, #312e81, #0f766e, #4c1d95);
+      background-size: 300% 300%;
+      animation: glassGradient 16s ease infinite;
+    }
+
+    @keyframes glassGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    .studio-title {
+      font-family: var(--font-display);
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* ==================== 3D BOARD & INTERACTION ==================== */
+    .board-stage {
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+
+    .board-3d-wrapper {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      background: var(--board-bg);
+      border: 3px solid var(--board-border);
+      box-shadow: var(--shadow-3d);
+      border-radius: 18px;
+      padding: 8px;
+    }
+
+    .board-3d-wrapper.mode-2d {
+      transform: rotateX(0deg) rotateY(0deg) translateZ(0px) !important;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sudoku-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--box-border);
+      border: 2px solid var(--box-border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transform: translateZ(8px);
+    }
+
+    .sudoku-cell {
+      position: relative;
+      background: var(--cell-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.16s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
+
+    .sudoku-cell:hover {
+      background: var(--cell-hover);
+    }
+
+    .sudoku-cell.is-selected {
+      transform: scale(1.04) translateZ(14px);
+      z-index: 15;
+      box-shadow: inset 0 0 0 2.5px var(--accent), 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .cell-value {
+      font-size: clamp(1.15rem, 3.2vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cell-pop {
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0.3; }
+      70% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      pointer-events: none;
+    }
+
+    .note-digit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.5rem, 1.15vw, 0.72rem);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ==================== CONFLICT & SHIMMER ANIMATIONS ==================== */
+    .cell-conflict {
+      animation: conflictShake 0.42s ease-in-out, conflictPulse 0.9s ease-in-out infinite;
+      box-shadow: inset 0 0 0 2.5px #ef4444, 0 0 18px rgba(239, 68, 68, 0.7) !important;
+      background: rgba(239, 68, 68, 0.22) !important;
+      z-index: 18;
+    }
+
+    @keyframes conflictShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px) rotate(-1.5deg); }
+      40% { transform: translateX(4px) rotate(1.5deg); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    @keyframes conflictPulse {
+      0%, 100% { box-shadow: inset 0 0 0 2.5px #ef4444, 0 0 10px rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: inset 0 0 0 3.5px #ff2a2a, 0 0 22px rgba(239, 68, 68, 0.95); }
+    }
+
+    .cell-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.75) 45%, rgba(250, 204, 21, 0.65) 55%, transparent 100%);
+      transform: translateX(-120%);
+      animation: shimmerWave 0.85s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerWave {
+      0% { transform: translateX(-120%); opacity: 0.9; }
+      100% { transform: translateX(130%); opacity: 0; }
+    }
+
+    .cell-hint-target {
+      box-shadow: inset 0 0 0 3px #10b981, 0 0 18px rgba(16, 185, 129, 0.65) !important;
+      animation: hintPulse 1.1s ease-in-out infinite;
+      z-index: 16;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* SVG Conflict Overlay */
+    #conflictSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .conflict-line {
+      stroke: #ff2e2e;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px #ff1e1e);
+      stroke-dasharray: 8 5;
+      animation: dashFlow 0.5s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -26; }
+    }
+
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Cyberpunk Neon Glow on digits */
+    body.theme-cyberpunk .cell-value {
+      text-shadow: 0 0 10px currentColor;
+    }
+
+    /* Pause overlay */
+    #pauseOverlay {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="theme-marble selection:bg-amber-400 selection:text-slate-900">
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Floating Alert Banner (Conflict / Last Life) -->
+  <div id="alertBannerContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-lg"></div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-lg shadow-md" style="background: var(--accent); color: var(--accent-text);">
+          9×9
+        </div>
+        <div>
+          <h1 class="studio-title text-lg sm:text-xl font-extrabold tracking-tight leading-tight">GRAND SUDOKU 3D STUDIO</h1>
+          <p class="text-xs opacity-75">Đỉnh cao Logic • Đồ họa 3D Tương tác • Time-Travel History</p>
+        </div>
+      </div>
+
+      <!-- Quick Top Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Switcher -->
+        <div class="flex items-center gap-1 p-1 rounded-xl border border-black/10 dark:border-white/10 bg-black/5">
+          <button data-theme-btn="marble" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Cẩm Thạch Hoàng Gia">🏛️ Cẩm Thạch</button>
+          <button data-theme-btn="cyberpunk" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Cyberpunk Neon">⚡ Neon</button>
+          <button data-theme-btn="zen" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Gỗ Hinoki & Giấy Washi">🎋 Zen</button>
+          <button data-theme-btn="glass" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Pha Lê Kính Mờ">💎 Kính Mờ</button>
+        </div>
+
+        <!-- 3D / 2D Toggle -->
+        <button id="btnToggle3D" class="px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 border border-black/10" style="background: var(--accent); color: var(--accent-text);">
+          <span>🧊</span><span id="label3D">3D Điện ảnh</span>
+        </button>
+
+        <!-- Sound Controls -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-black/5 border border-black/10">
+          <button id="btnMute" class="text-sm leading-none" title="Bật/Tắt âm thanh">🔊</button>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.6" class="w-16 accent-amber-500 cursor-pointer" title="Âm lượng" />
+        </div>
+
+        <!-- Import / Export 81-char -->
+        <button id="btnImportExport" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/5 hover:bg-black/10 border border-black/10 transition">
+          📋 Xuất / Nhập 81
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN 3-COLUMN STUDIO LAYOUT ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- ==================== LEFT COLUMN: GAME SETUP, MODE & COLOR STUDIO ==================== -->
+      <section class="lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+        <!-- New Game & Mode Panel -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3 shadow-md">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider opacity-85">🎮 Chế độ & Tạo ván mới</h2>
+          </div>
+
+          <!-- 1P / 2P Mode -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/5 border border-black/10">
+            <button id="btnMode1P" class="py-1.5 rounded-lg text-xs font-bold transition">👤 1 Người chơi</button>
+            <button id="btnMode2P" class="py-1.5 rounded-lg text-xs font-bold transition">👥 2 Người chơi</button>
+          </div>
+
+          <!-- Difficulty Select -->
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold opacity-75">Cấp độ khó (Đảm bảo 1 lời giải duy nhất)</label>
+            <select id="difficultySelect" class="w-full rounded-xl px-3 py-2 text-xs font-semibold bg-black/5 border border-black/15 focus:outline-none">
+              <option value="easy">🌱 Dễ (Easy)</option>
+              <option value="medium" selected>⚖️ Trung bình (Medium)</option>
+              <option value="hard">🔥 Khó (Hard)</option>
+              <option value="expert">💎 Chuyên gia (Expert)</option>
+              <option value="master">☠️ Ác mộng (Master)</option>
+            </select>
+          </div>
+
+          <button id="btnNewGame" class="w-full py-2.5 rounded-xl text-xs font-extrabold tracking-wide shadow-md hover:brightness-110 active:scale-[0.98] transition" style="background: var(--accent); color: var(--accent-text);">
+            ✨ SINH ĐỀ SUDOKU MỚI
+          </button>
+
+          <!-- Rules Toggles -->
+          <div class="pt-2 border-t border-black/10 flex flex-col gap-2 text-xs">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="font-medium">❤️ Giới hạn 3 Mạng (Lives)</span>
+              <input id="toggleLives" type="checkbox" checked class="w-4 h-4 accent-rose-500 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="font-medium">🎯 Kiểm tra đáp án ngay</span>
+              <input id="toggleInstantCheck" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="font-medium">🧹 Tự động xóa nháp trùng</span>
+              <input id="toggleAutoEraseNotes" type="checkbox" checked class="w-4 h-4 accent-sky-500 cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Color Palette Studio -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3 shadow-md">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider opacity-85">🎨 Phổ Màu Tùy Chỉnh</h2>
+            <button id="btnResetColors" class="text-[11px] font-semibold underline opacity-75 hover:opacity-100">Mặc định</button>
+          </div>
+
+          <!-- Target Selector -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5 text-[11px]" id="colorTargetTabs">
+            <button data-color-target="given" class="color-target-btn px-2 py-1.5 rounded-lg font-semibold border transition flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border border-black/20" id="dot-given"></span>Số đề bài
+            </button>
+            <button data-color-target="p1" class="color-target-btn px-2 py-1.5 rounded-lg font-semibold border transition flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border border-black/20" id="dot-p1"></span>Người chơi 1
+            </button>
+            <button data-color-target="p2" class="color-target-btn px-2 py-1.5 rounded-lg font-semibold border transition flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border border-black/20" id="dot-p2"></span>Người chơi 2
+            </button>
+            <button data-color-target="notes" class="color-target-btn px-2 py-1.5 rounded-lg font-semibold border transition flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border border-black/20" id="dot-notes"></span>Ghi chú nháp
+            </button>
+            <button data-color-target="highlight" class="color-target-btn col-span-2 sm:col-span-1 lg:col-span-2 px-2 py-1.5 rounded-lg font-semibold border transition flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border border-black/20" id="dot-highlight"></span>Màu tô sáng vùng
+            </button>
+          </div>
+
+          <!-- Curated Swatches -->
+          <div>
+            <div class="text-[11px] font-semibold opacity-70 mb-1.5">Bảng màu tuyển chọn:</div>
+            <div id="curatedSwatches" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- Full-Spectrum HSL Picker -->
+          <div class="pt-2 border-t border-black/10 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span>Bộ chọn toàn phổ HSL</span>
+              <span id="hslPreviewBadge" class="px-2 py-0.5 rounded-md font-mono text-[10px] border border-black/15">#2563EB</span>
+            </div>
+            <div class="flex flex-col gap-1.5 text-[11px]">
+              <label class="flex items-center gap-2">
+                <span class="w-5 font-mono opacity-75">H</span>
+                <input id="hslH" type="range" min="0" max="360" value="220" class="flex-1 cursor-pointer h-2 rounded-lg appearance-none" style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);" />
+              </label>
+              <label class="flex items-center gap-2">
+                <span class="w-5 font-mono opacity-75">S</span>
+                <input id="hslS" type="range" min="0" max="100" value="85" class="flex-1 cursor-pointer h-2 rounded-lg" />
+              </label>
+              <label class="flex items-center gap-2">
+                <span class="w-5 font-mono opacity-75">L</span>
+                <input id="hslL" type="range" min="5" max="95" value="50" class="flex-1 cursor-pointer h-2 rounded-lg" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Auto-Contrast Switch -->
+          <label class="flex items-center justify-between pt-2 border-t border-black/10 text-xs cursor-pointer">
+            <span class="font-semibold">🌓 Tự động cân chỉnh tương phản</span>
+            <input id="toggleAutoContrast" type="checkbox" checked class="w-4 h-4 accent-amber-500 cursor-pointer" />
+          </label>
+        </div>
+      </section>
+
+      <!-- ==================== CENTER COLUMN: 3D BOARD, STATUS & NUMPAD ==================== -->
+      <section class="lg:col-span-6 flex flex-col items-center gap-3 order-1 lg:order-2">
+        <!-- Status Bar (Timer, Lives, Difficulty, 2P Scoreboard) -->
+        <div class="w-full max-w-[560px] glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">⏱️</span>
+              <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base">00:00</span>
+            </div>
+            <button id="btnPause" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-black/5 hover:bg-black/10 border border-black/10 transition" title="Phím Space">
+              ⏸️ Tạm dừng
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <div id="livesDisplay" class="flex items-center gap-1" title="Số mạng còn lại">
+              ❤️❤️❤️
+            </div>
+            <div class="px-2.5 py-1 rounded-lg bg-black/5 border border-black/10 text-xs">
+              Lỗi: <span id="mistakesCount" class="text-rose-500 font-extrabold">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Player Turn & Score Banner (Visible only in 2P Mode) -->
+        <div id="twoPlayerBar" class="hidden w-full max-w-[560px] glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 shadow-md">
+          <div id="p1Card" class="flex-1 flex items-center justify-between px-3 py-1.5 rounded-xl border-2 transition">
+            <div class="flex items-center gap-2">
+              <span id="p1BadgeDot" class="w-3.5 h-3.5 rounded-full"></span>
+              <span class="text-xs sm:text-sm font-extrabold">Người chơi 1</span>
+            </div>
+            <span id="p1Score" class="font-mono font-extrabold text-sm sm:text-base">0 đ</span>
+          </div>
+          <div class="text-xs font-black opacity-60 px-1">VS</div>
+          <div id="p2Card" class="flex-1 flex items-center justify-between px-3 py-1.5 rounded-xl border-2 transition">
+            <div class="flex items-center gap-2">
+              <span id="p2BadgeDot" class="w-3.5 h-3.5 rounded-full"></span>
+              <span class="text-xs sm:text-sm font-extrabold">Người chơi 2</span>
+            </div>
+            <span id="p2Score" class="font-mono font-extrabold text-sm sm:text-base">0 đ</span>
+          </div>
+        </div>
+
+        <!-- 3D Board Container -->
+        <div class="w-full max-w-[560px] board-stage relative">
+          <div id="board3D" class="board-3d-wrapper">
+            <!-- 9x9 Grid rendered here -->
+            <div id="sudokuGrid" class="sudoku-grid"></div>
+
+            <!-- SVG Overlay for Conflict Laser Lines -->
+            <svg id="conflictSvg"></svg>
+
+            <!-- Pause Shield Overlay -->
+            <div id="pauseOverlay" class="hidden absolute inset-0 z-30 rounded-[16px] bg-slate-900/75 flex flex-col items-center justify-center gap-3 text-white p-6 text-center">
+              <div class="text-4xl">⏸️</div>
+              <div class="text-xl font-extrabold tracking-wide">TRÒ CHƠI ĐANG TẠM DỪNG</div>
+              <p class="text-xs opacity-80 max-w-xs">Bàn cờ đã được che kín để đảm bảo công bằng thời gian. Nhấn nút bên dưới hoặc phím Space để tiếp tục.</p>
+              <button id="btnResume" class="mt-1 px-6 py-2.5 rounded-xl font-bold text-sm bg-amber-400 text-slate-900 hover:bg-amber-300 transition shadow-lg">
+                ▶️ Tiếp tục giải đố
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Hint Explanation Box -->
+        <div id="hintBox" class="hidden w-full max-w-[560px] glass-panel rounded-2xl px-4 py-3 border-l-4 border-emerald-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none">💡</span>
+            <div>
+              <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide" id="hintTitle">Gợi ý thông minh</div>
+              <p id="hintText" class="text-xs sm:text-sm font-medium mt-0.5 leading-snug"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnApplyHint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 transition shadow-sm">
+              Áp dụng
+            </button>
+            <button id="btnCloseHint" class="px-2 py-1.5 rounded-xl text-xs font-bold bg-black/10 hover:bg-black/20 transition">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="w-full max-w-[560px] glass-panel rounded-2xl p-2.5 grid grid-cols-5 gap-1.5 sm:gap-2 shadow-md">
+          <button id="btnNotesMode" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-black/10 hover:bg-black/5 transition text-xs font-bold gap-0.5" title="Phím N">
+            <span class="text-base">✏️</span>
+            <span>Nháp: <b id="notesStatus">TẮT</b></span>
+          </button>
+          <button id="btnErase" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-black/10 hover:bg-black/5 transition text-xs font-bold gap-0.5" title="Backspace / Delete">
+            <span class="text-base">🧽</span>
+            <span>Xóa ô</span>
+          </button>
+          <button id="btnSmartHint" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-black/10 hover:bg-black/5 transition text-xs font-bold gap-0.5">
+            <span class="text-base">💡</span>
+            <span>Gợi ý</span>
+          </button>
+          <button id="btnAutoCandidates" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-black/10 hover:bg-black/5 transition text-xs font-bold gap-0.5">
+            <span class="text-base">🔢</span>
+            <span>Nháp tự động</span>
+          </button>
+          <button id="btnClearNotes" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-black/10 hover:bg-black/5 transition text-xs font-bold gap-0.5">
+            <span class="text-base">🗑️</span>
+            <span>Xóa hết nháp</span>
+          </button>
+        </div>
+
+        <!-- Number Pad 1-9 with Remaining Counter -->
+        <div id="numpad" class="w-full max-w-[560px] grid grid-cols-9 gap-1.5 sm:gap-2"></div>
+
+        <div class="text-[11px] opacity-65 text-center">
+          Phím tắt: <b>Mũi tên</b> di chuyển • <b>1–9</b> điền số • <b>N</b> ghi nháp • <b>Del</b> xóa • <b>Ctrl+Z / Ctrl+Y</b> Undo/Redo • <b>Space</b> Tạm dừng
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT COLUMN: TIME-TRAVEL HISTORY ==================== -->
+      <section class="lg:col-span-3 glass-panel rounded-2xl p-4 flex flex-col gap-3 shadow-md order-3 lg:h-[740px]">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider opacity-85">⏳ Lịch Sử & Time-Travel</h2>
+            <p class="text-[11px] opacity-70">Nhấp vào bất kỳ mốc nào để tua ngược bàn cờ</p>
+          </div>
+          <span id="historyCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-black/10">0 bước</span>
+        </div>
+
+        <!-- Undo / Undo Pair / Redo Controls -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btnUndo" class="py-2 px-2 rounded-xl text-xs font-bold bg-black/5 hover:bg-black/10 border border-black/10 disabled:opacity-35 transition" title="Ctrl+Z">
+            ↩️ Undo
+          </button>
+          <button id="btnUndoPair" class="py-2 px-2 rounded-xl text-xs font-bold bg-black/5 hover:bg-black/10 border border-black/10 disabled:opacity-35 transition" title="Lùi cả cặp 2 lượt (Chế độ 2P)">
+            ⏪ Lùi Cặp
+          </button>
+          <button id="btnRedo" class="py-2 px-2 rounded-xl text-xs font-bold bg-black/5 hover:bg-black/10 border border-black/10 disabled:opacity-35 transition" title="Ctrl+Y">
+            ↪️ Redo
+          </button>
+        </div>
+
+        <!-- History List -->
+        <div id="historyList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-1.5 pr-1 min-h-[240px]"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT / EXPORT 81-CHAR ==================== -->
+  <div id="importExportModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-lg p-5 flex flex-col gap-4 shadow-2xl" style="background: var(--bg-panel); color: var(--text-main);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">📋 Xuất / Nhập Đề Sudoku (81 Ký Tự)</h3>
+        <button id="closeImportModal" class="w-8 h-8 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold opacity-80">Chuỗi 81 ký tự của bàn cờ hiện tại (0 = ô trống):</label>
+        <div class="flex gap-2">
+          <input id="exportStringInput" type="text" readonly class="flex-1 font-mono text-xs px-3 py-2 rounded-xl bg-black/10 border border-black/15 select-all" />
+          <button id="btnCopyExport" class="px-3 py-2 rounded-xl text-xs font-bold shrink-0" style="background: var(--accent); color: var(--accent-text);">Sao chép</button>
+        </div>
+        <span id="copyFeedback" class="text-[11px] text-emerald-500 font-semibold h-4"></span>
+      </div>
+      <div class="flex flex-col gap-1.5 pt-2 border-t border-black/10">
+        <label class="text-xs font-bold opacity-80">Nhập đề mới từ chuỗi 81 ký tự (dùng 0 hoặc . cho ô trống):</label>
+        <textarea id="importStringInput" rows="3" placeholder="Ví dụ: 530070000600195000098000060800060003400803001700020006060000280000419005000080079" class="w-full font-mono text-xs p-3 rounded-xl bg-black/10 border border-black/15 focus:outline-none"></textarea>
+        <span id="importErrorMsg" class="text-xs text-rose-500 font-semibold min-h-[16px]"></span>
+        <button id="btnDoImport" class="w-full py-2.5 rounded-xl text-xs font-extrabold shadow-md" style="background: var(--accent); color: var(--accent-text);">
+          🚀 Tải Đề & Kiểm Tra Lời Giải
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VICTORY / GAME OVER ==================== -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 flex flex-col items-center text-center gap-4 shadow-2xl" style="background: var(--bg-panel); color: var(--text-main);">
+      <div id="resultIcon" class="text-5xl">🏆</div>
+      <h3 id="resultTitle" class="studio-title text-2xl font-extrabold">CHÚC MỪNG CHIẾN THẮNG!</h3>
+      <p id="resultSubtitle" class="text-xs sm:text-sm opacity-80"></p>
+
+      <div class="w-full grid grid-cols-3 gap-2 my-1">
+        <div class="p-3 rounded-2xl bg-black/5 border border-black/10">
+          <div class="text-[11px] opacity-70">Thời gian</div>
+          <div id="resTime" class="font-mono font-extrabold text-base mt-0.5">00:00</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-black/5 border border-black/10">
+          <div class="text-[11px] opacity-70">Số lỗi</div>
+          <div id="resMistakes" class="font-mono font-extrabold text-base mt-0.5 text-rose-500">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-black/5 border border-black/10">
+          <div class="text-[11px] opacity-70">Độ chính xác</div>
+          <div id="resAccuracy" class="font-mono font-extrabold text-base mt-0.5 text-emerald-500">100%</div>
+        </div>
+      </div>
+
+      <div id="resTwoPlayerBox" class="hidden w-full p-3 rounded-2xl bg-black/5 border border-black/10 text-sm font-bold"></div>
+
+      <div class="w-full flex gap-2 mt-1">
+        <button id="btnResultClose" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-black/10 hover:bg-black/20 transition">Xem lại bàn cờ</button>
+        <button id="btnResultNewGame" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold shadow-md" style="background: var(--accent); color: var(--accent-text);">Chơi ván mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ==================== MODULAR JAVASCRIPT ARCHITECTURE ================ -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    /* =========================================================================
+     * MODULE 1: SudokuEngine
+     * Thuật toán sinh đề Backtracking + kiểm tra duy nhất 1 lời giải,
+     * 5 cấp độ khó, Gợi ý thông minh (Naked Single / Hidden Single) có giải thích
+     * tiếng Việt theo tọa độ Hx-Cy, và Xuất/Nhập chuỗi 81 ký tự.
+     * ========================================================================= */
+    const SudokuEngine = (() => {
+      const DIFFICULTY_CLUES = {
+        easy: 44,
+        medium: 36,
+        hard: 30,
+        expert: 26,
+        master: 23
+      };
+
+      const cloneGrid = (grid) => grid.map((row) => [...row]);
+
+      const shuffle = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+
+      const isValidPlacement = (grid, r, c, num) => {
+        for (let i = 0; i < 9; i++) {
+          if (grid[r][i] === num || grid[i][c] === num) return false;
+        }
+        const br = Math.floor(r / 3) * 3;
+        const bc = Math.floor(c / 3) * 3;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            if (grid[br + i][bc + j] === num) return false;
+          }
+        }
+        return true;
+      };
+
+      // Tìm ô trống có ít ứng viên nhất (MRV heuristic) để tối ưu tốc độ giải
+      const findBestEmptyCell = (grid) => {
+        let best = null;
+        let minCandidates = 10;
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (grid[r][c] === 0) {
+              const cands = [];
+              for (let n = 1; n <= 9; n++) {
+                if (isValidPlacement(grid, r, c, n)) cands.push(n);
+              }
+              if (cands.length === 0) return { r, c, cands: [] };
+              if (cands.length < minCandidates) {
+                minCandidates = cands.length;
+                best = { r, c, cands };
+                if (minCandidates === 1) return best;
+              }
+            }
+          }
+        }
+        return best;
+      };
+
+      // Giải Sudoku (có thể ngẫu nhiên hóa thứ tự số để sinh bảng đầy)
+      const solve = (grid, randomize = false) => {
+        const cell = findBestEmptyCell(grid);
+        if (!cell) return true;
+        if (cell.cands.length === 0) return false;
+        const nums = randomize ? shuffle(cell.cands) : cell.cands;
+        for (const n of nums) {
+          grid[cell.r][cell.c] = n;
+          if (solve(grid, randomize)) return true;
+          grid[cell.r][cell.c] = 0;
+        }
+        return false;
+      };
+
+      // Đếm số nghiệm và dừng ngay khi đạt limit (mặc định = 2 để kiểm tra duy nhất 1 nghiệm)
+      const countSolutions = (grid, limit = 2) => {
+        const cell = findBestEmptyCell(grid);
+        if (!cell) return 1;
+        if (cell.cands.length === 0) return 0;
+        let count = 0;
+        for (const n of cell.cands) {
+          grid[cell.r][cell.c] = n;
+          count += countSolutions(grid, limit - count);
+          grid[cell.r][cell.c] = 0;
+          if (count >= limit) return count;
+        }
+        return count;
+      };
+
+      // Sinh đề Sudoku chuẩn đảm bảo chỉ có duy nhất 1 lời giải
+      const generate = (difficulty = 'medium') => {
+        const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
+        solve(solution, true);
+
+        const puzzle = cloneGrid(solution);
+        const targetClues = DIFFICULTY_CLUES[difficulty] || 36;
+        const positions = shuffle(Array.from({ length: 81 }, (_, i) => i));
+        let clues = 81;
+
+        for (const pos of positions) {
+          if (clues <= targetClues) break;
+          const r = Math.floor(pos / 9);
+          const c = pos % 9;
+          const backup = puzzle[r][c];
+          puzzle[r][c] = 0;
+
+          const testGrid = cloneGrid(puzzle);
+          if (countSolutions(testGrid, 2) !== 1) {
+            puzzle[r][c] = backup;
+          } else {
+            clues--;
+          }
+        }
+
+        return { puzzle, solution };
+      };
+
+      // Lấy danh sách các ô bị xung đột trực tiếp với (r, c) khi điền num
+      const getConflicts = (grid, r, c, num) => {
+        if (!num) return [];
+        const conflicts = [];
+        const seen = new Set();
+        const add = (rr, cc) => {
+          if (rr === r && cc === c) return;
+          const key = `${rr}-${cc}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            conflicts.push({ r: rr, c: cc });
+          }
+        };
+        for (let i = 0; i < 9; i++) {
+          if (grid[r][i] === num) add(r, i);
+          if (grid[i][c] === num) add(i, c);
+        }
+        const br = Math.floor(r / 3) * 3;
+        const bc = Math.floor(c / 3) * 3;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            if (grid[br + i][bc + j] === num) add(br + i, bc + j);
+          }
+        }
+        return conflicts;
+      };
+
+      // Tính tất cả ứng viên hợp lệ cho 1 ô
+      const getCandidates = (grid, r, c) => {
+        if (grid[r][c] !== 0) return [];
+        const cands = [];
+        for (let n = 1; n <= 9; n++) {
+          if (isValidPlacement(grid, r, c, n)) cands.push(n);
+        }
+        return cands;
+      };
+
+      // Gợi ý thông minh: ưu tiên Naked Single -> Hidden Single (Hàng/Cột/Khối) -> Fallback đáp án
+      const getSmartHint = (grid, solution) => {
+        // 1. Kiểm tra nếu có ô người chơi điền sai so với đáp án
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (grid[r][c] !== 0 && grid[r][c] !== solution[r][c]) {
+              return {
+                r,
+                c,
+                value: solution[r][c],
+                technique: 'Sửa lỗi đáp án',
+                reason: `Ô H${r + 1}-C${c + 1} hiện đang điền số ${grid[r][c]} chưa chính xác. Đáp án đúng tại vị trí này là số ${solution[r][c]}.`
+              };
+            }
+          }
+        }
+
+        // 2. Tìm Naked Single (ô chỉ có đúng 1 ứng viên hợp lệ)
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (grid[r][c] === 0) {
+              const cands = getCandidates(grid, r, c);
+              if (cands.length === 1) {
+                const val = cands[0];
+                const others = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== val).join(', ');
+                return {
+                  r,
+                  c,
+                  value: val,
+                  technique: 'Naked Single (Đơn trị duy nhất)',
+                  reason: `Ô H${r + 1}-C${c + 1} chỉ có thể là số ${val} vì các số ${others} đều đã xuất hiện trên cùng hàng, cột hoặc khối 3×3.`
+                };
+              }
+            }
+          }
+        }
+
+        // 3. Tìm Hidden Single theo Hàng
+        for (let r = 0; r < 9; r++) {
+          for (let n = 1; n <= 9; n++) {
+            if (grid[r].includes(n)) continue;
+            const spots = [];
+            for (let c = 0; c < 9; c++) {
+              if (grid[r][c] === 0 && isValidPlacement(grid, r, c, n)) spots.push(c);
+            }
+            if (spots.length === 1) {
+              const c = spots[0];
+              return {
+                r,
+                c,
+                value: n,
+                technique: 'Hidden Single (Đơn trị ẩn theo Hàng)',
+                reason: `Trên Hàng ${r + 1}, ô H${r + 1}-C${c + 1} là vị trí duy nhất có thể đặt số ${n} (các ô trống khác trong hàng đều bị chặn bởi cột hoặc khối 3×3).`
+              };
+            }
+          }
+        }
+
+        // 4. Tìm Hidden Single theo Cột
+        for (let c = 0; c < 9; c++) {
+          for (let n = 1; n <= 9; n++) {
+            let exists = false;
+            for (let r = 0; r < 9; r++) if (grid[r][c] === n) exists = true;
+            if (exists) continue;
+            const spots = [];
+            for (let r = 0; r < 9; r++) {
+              if (grid[r][c] === 0 && isValidPlacement(grid, r, c, n)) spots.push(r);
+            }
+            if (spots.length === 1) {
+              const r = spots[0];
+              return {
+                r,
+                c,
+                value: n,
+                technique: 'Hidden Single (Đơn trị ẩn theo Cột)',
+                reason: `Trên Cột ${c + 1}, ô H${r + 1}-C${c + 1} là vị trí duy nhất hợp lệ cho số ${n}.`
+              };
+            }
+          }
+        }
+
+        // 5. Tìm Hidden Single theo Khối 3x3
+        for (let br = 0; br < 3; br++) {
+          for (let bc = 0; bc < 3; bc++) {
+            for (let n = 1; n <= 9; n++) {
+              let exists = false;
+              const spots = [];
+              for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                  const r = br * 3 + i;
+                  const c = bc * 3 + j;
+                  if (grid[r][c] === n) exists = true;
+                  else if (grid[r][c] === 0 && isValidPlacement(grid, r, c, n)) spots.push({ r, c });
+                }
+              }
+              if (!exists && spots.length === 1) {
+                const { r, c } = spots[0];
+                const boxNum = br * 3 + bc + 1;
+                return {
+                  r,
+                  c,
+                  value: n,
+                  technique: 'Hidden Single (Đơn trị ẩn theo Khối)',
+                  reason: `Trong Khối 3×3 số ${boxNum}, ô H${r + 1}-C${c + 1} là ô duy nhất có thể chứa số ${n}.`
+                };
+              }
+            }
+          }
+        }
+
+        // 6. Fallback: chọn ô trống có ít ứng viên nhất
+        const best = findBestEmptyCell(grid);
+        if (best) {
+          const val = solution[best.r][best.c];
+          return {
+            r: best.r,
+            c: best.c,
+            value: val,
+            technique: 'Phân tích chuyên sâu',
+            reason: `Tại ô H${best.r + 1}-C${best.c + 1} (chỉ còn ${best.cands.length} ứng viên: ${best.cands.join(', ')}), phân tích chuỗi loại trừ dẫn đến đáp án chính xác là số ${val}.`
+          };
+        }
+
+        return null;
+      };
+
+      const exportToString = (grid) => grid.flat().join('');
+
+      const importFromString = (raw) => {
+        const cleaned = raw.replace(/\s+/g, '').replace(/\./g, '0');
+        if (!/^[0-9]{81}$/.test(cleaned)) {
+          return { ok: false, error: 'Chuỗi phải gồm đúng 81 ký tự (chữ số 0-9 hoặc dấu chấm .).' };
+        }
+        const puzzle = [];
+        for (let r = 0; r < 9; r++) {
+          const row = [];
+          for (let c = 0; c < 9; c++) {
+            row.push(parseInt(cleaned[r * 9 + c], 10));
+          }
+          puzzle.push(row);
+        }
+        // Kiểm tra mâu thuẫn ban đầu
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const val = puzzle[r][c];
+            if (val !== 0) {
+              puzzle[r][c] = 0;
+              const valid = isValidPlacement(puzzle, r, c, val);
+              puzzle[r][c] = val;
+              if (!valid) {
+                return { ok: false, error: `Đề không hợp lệ: số ${val} tại H${r + 1}-C${c + 1} bị trùng lặp.` };
+              }
+            }
+          }
+        }
+        const solution = cloneGrid(puzzle);
+        if (!solve(solution, false)) {
+          return { ok: false, error: 'Đề Sudoku này vô nghiệm (không tìm thấy lời giải).' };
+        }
+        return { ok: true, puzzle, solution };
+      };
+
+      return {
+        cloneGrid,
+        generate,
+        getConflicts,
+        getCandidates,
+        getSmartHint,
+        exportToString,
+        importFromString
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 2: AudioEngine
+     * Tổng hợp 100% âm thanh bằng Web Audio API (không dùng file MP3 ngoài).
+     * ========================================================================= */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let muted = false;
+      let volume = 0.6;
+
+      const ensureCtx = () => {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      };
+
+      const playTone = (freq, duration, type = 'sine', gainPeak = 0.25, delay = 0, slideTo = null) => {
+        if (muted) return;
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak * volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      };
+
+      return {
+        setMuted(m) { muted = m; },
+        isMuted() { return muted; },
+        setVolume(v) { volume = Math.max(0, Math.min(1, v)); },
+        playSelect() {
+          playTone(520, 0.06, 'sine', 0.12, 0, 620);
+        },
+        playPlace() {
+          playTone(660, 0.12, 'triangle', 0.22, 0, 880);
+          playTone(1320, 0.09, 'sine', 0.1, 0.02);
+        },
+        playNote() {
+          playTone(980, 0.045, 'square', 0.07, 0, 760);
+        },
+        playErase() {
+          playTone(340, 0.09, 'sine', 0.14, 0, 180);
+        },
+        playConflict() {
+          // Âm thanh cảnh báo trầm rền kịch tính
+          playTone(145, 0.34, 'sawtooth', 0.26, 0, 95);
+          playTone(138, 0.34, 'square', 0.16, 0.04, 88);
+        },
+        playCompleteGroup() {
+          // Chuông hòa âm arpeggio tăng dần
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => playTone(f, 0.26, 'triangle', 0.2, idx * 0.07));
+        },
+        playVictory() {
+          const melody = [
+            { f: 523.25, d: 0.18, t: 0 },
+            { f: 659.25, d: 0.18, t: 0.14 },
+            { f: 783.99, d: 0.18, t: 0.28 },
+            { f: 1046.5, d: 0.45, t: 0.42 },
+            { f: 783.99, d: 0.18, t: 0.72 },
+            { f: 1046.5, d: 0.65, t: 0.88 }
+          ];
+          melody.forEach((n) => {
+            playTone(n.f, n.d, 'triangle', 0.24, n.t);
+            playTone(n.f * 1.5, n.d * 0.8, 'sine', 0.1, n.t + 0.02);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 3: HistoryEngine
+     * Lưu trữ snapshot lịch sử nước đi, hỗ trợ Undo, Undo Cặp (2P), Redo,
+     * và Time-Travel (nhấp trực tiếp vào bất kỳ mốc nào để tua bàn cờ).
+     * ========================================================================= */
+    const HistoryEngine = (() => {
+      let stack = [];
+      let pointer = -1;
+
+      const deepCloneState = (st) => ({
+        grid: st.grid.map((r) => [...r]),
+        notes: st.notes.map((r) => r.map((set) => new Set(set))),
+        owners: st.owners.map((r) => [...r]),
+        scores: { ...st.scores },
+        currentPlayer: st.currentPlayer,
+        mistakes: st.mistakes
+      });
+
+      return {
+        reset(initialState) {
+          stack = [
+            {
+              state: deepCloneState(initialState),
+              meta: {
+                step: 0,
+                timeStr: '00:00',
+                player: 0,
+                coord: 'Bắt đầu',
+                actionText: 'Khởi tạo bàn cờ mới',
+                status: 'init'
+              }
+            }
+          ];
+          pointer = 0;
+        },
+        push(newState, meta) {
+          // Nếu đang đứng ở quá khứ mà điền nước mới -> cắt bỏ nhánh tương lai
+          if (pointer < stack.length - 1) {
+            stack = stack.slice(0, pointer + 1);
+          }
+          stack.push({
+            state: deepCloneState(newState),
+            meta: { ...meta, step: stack.length }
+          });
+          pointer = stack.length - 1;
+        },
+        canUndo() { return pointer > 0; },
+        canUndoPair() { return pointer >= 2; },
+        canRedo() { return pointer < stack.length - 1; },
+        undo() {
+          if (!this.canUndo()) return null;
+          pointer--;
+          return deepCloneState(stack[pointer].state);
+        },
+        undoPair() {
+          if (!this.canUndoPair()) return null;
+          pointer -= 2;
+          return deepCloneState(stack[pointer].state);
+        },
+        redo() {
+          if (!this.canRedo()) return null;
+          pointer++;
+          return deepCloneState(stack[pointer].state);
+        },
+        jumpTo(index) {
+          if (index < 0 || index >= stack.length) return null;
+          pointer = index;
+          return deepCloneState(stack[pointer].state);
+        },
+        getAll() { return stack; },
+        getPointer() { return pointer; }
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 4: ThemeColorEngine
+     * Quản lý 4 chủ đề, bộ chọn màu tuyển chọn & Full-spectrum HSL,
+     * và tự động cân chỉnh độ tương phản (Auto-Contrast).
+     * ========================================================================= */
+    const ThemeColorEngine = (() => {
+      const CURATED_SWATCHES = [
+        { name: 'Đỏ Ruby', hex: '#e11d48' },
+        { name: 'Xanh Cobalt', hex: '#2563eb' },
+        { name: 'Vàng Hoàng Kim', hex: '#d97706' },
+        { name: 'Xanh Ngọc Lục Bảo', hex: '#059669' },
+        { name: 'Tím Hoàng Gia', hex: '#7c3aed' },
+        { name: 'Hồng Rose Gold', hex: '#ec4899' },
+        { name: 'Cam San Hô', hex: '#f97316' },
+        { name: 'Xanh Cyan', hex: '#06b6d4' },
+        { name: 'Đen Obsidian', hex: '#111827' },
+        { name: 'Trắng Ngọc Trai', hex: '#f8fafc' }
+      ];
+
+      const DEFAULT_COLORS = {
+        given: '#1e293b',
+        p1: '#2563eb',
+        p2: '#e11d48',
+        notes: '#64748b',
+        highlight: '#d97706'
+      };
+
+      let currentTheme = 'marble';
+      let colors = { ...DEFAULT_COLORS };
+      let activeTarget = 'p1';
+      let autoContrast = true;
+
+      const hexToRgb = (hex) => {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      };
+
+      const rgbToHex = (r, g, b) =>
+        '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+
+      const hslToHex = (h, s, l) => {
+        s /= 100;
+        l /= 100;
+        const k = (n) => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        return rgbToHex(255 * f(0), 255 * f(8), 255 * f(4));
+      };
+
+      const hexToHsl = (hex) => {
+        let { r, g, b } = hexToRgb(hex);
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h *= 60;
+        }
+        return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+      };
+
+      const getLuminance = (hex) => {
+        const { r, g, b } = hexToRgb(hex);
+        const a = [r, g, b].map((v) => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+      };
+
+      const getContrastRatio = (hex1, hex2) => {
+        const l1 = getLuminance(hex1);
+        const l2 = getLuminance(hex2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+
+      const getThemeCellBgHex = () => {
+        if (currentTheme === 'cyberpunk') return '#0c1228';
+        if (currentTheme === 'glass') return '#3b4b7a';
+        if (currentTheme === 'zen') return '#faf6eb';
+        return '#fffdf9';
+      };
+
+      // Tự động điều chỉnh độ sáng màu chữ để đảm bảo tỷ lệ tương phản >= 4.2 trên nền ô hiện tại
+      const getReadableColor = (hex) => {
+        if (!autoContrast) return hex;
+        const bgHex = getThemeCellBgHex();
+        if (getContrastRatio(hex, bgHex) >= 4.2) return hex;
+        const bgLum = getLuminance(bgHex);
+        const hsl = hexToHsl(hex);
+        const step = bgLum < 0.35 ? 6 : -6;
+        let testL = hsl.l;
+        for (let i = 0; i < 15; i++) {
+          testL = Math.max(8, Math.min(94, testL + step));
+          const candidate = hslToHex(hsl.h, hsl.s, testL);
+          if (getContrastRatio(candidate, bgHex) >= 4.2) return candidate;
+        }
+        return bgLum < 0.35 ? '#f8fafc' : '#0f172a';
+      };
+
+      const hexToRgba = (hex, alpha) => {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      };
+
+      return {
+        CURATED_SWATCHES,
+        getTheme: () => currentTheme,
+        setTheme(theme) {
+          currentTheme = theme;
+          document.body.className = `theme-${theme} selection:bg-amber-400 selection:text-slate-900`;
+        },
+        getColors: () => colors,
+        getColor: (key) => colors[key],
+        setColor(key, hex) { colors[key] = hex; },
+        resetColors() { colors = { ...DEFAULT_COLORS }; },
+        getActiveTarget: () => activeTarget,
+        setActiveTarget(t) { activeTarget = t; },
+        setAutoContrast(val) { autoContrast = val; },
+        getReadableColor,
+        hexToHsl,
+        hslToHex,
+        hexToRgba
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 5: UIController
+     * Điều phối toàn bộ giao diện, hiệu ứng 3D, sự kiện chuột/bàn phím,
+     * chế độ 1P/2P, cảnh báo xung đột SVG và pháo hoa Canvas.
+     * ========================================================================= */
+    const UIController = (() => {
+      // Trạng thái ván chơi
+      let puzzle = [];
+      let solution = [];
+      let grid = [];
+      let notes = [];
+      let owners = []; // 0 = given/empty, 1 = P1, 2 = P2
+      let selected = { r: 0, c: 0 };
+      let notesMode = false;
+      let is3DMode = true;
+      let isPaused = false;
+      let isGameOver = false;
+      let gameMode = '1P'; // '1P' | '2P'
+      let currentPlayer = 1;
+      let scores = { 1: 0, 2: 0 };
+      let mistakes = 0;
+      let maxLives = 3;
+      let totalMoves = 0;
+      let correctMoves = 0;
+      let secondsElapsed = 0;
+      let timerInterval = null;
+      let activeHint = null;
+      let conflictTimeout = null;
+
+      // DOM References
+      const el = {
+        grid: document.getElementById('sudokuGrid'),
+        board3D: document.getElementById('board3D'),
+        conflictSvg: document.getElementById('conflictSvg'),
+        numpad: document.getElementById('numpad'),
+        timer: document.getElementById('timerDisplay'),
+        lives: document.getElementById('livesDisplay'),
+        mistakes: document.getElementById('mistakesCount'),
+        historyList: document.getElementById('historyList'),
+        historyBadge: document.getElementById('historyCountBadge'),
+        alertContainer: document.getElementById('alertBannerContainer'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        twoPlayerBar: document.getElementById('twoPlayerBar'),
+        p1Card: document.getElementById('p1Card'),
+        p2Card: document.getElementById('p2Card'),
+        p1Score: document.getElementById('p1Score'),
+        p2Score: document.getElementById('p2Score'),
+        p1BadgeDot: document.getElementById('p1BadgeDot'),
+        p2BadgeDot: document.getElementById('p2BadgeDot'),
+        hintBox: document.getElementById('hintBox'),
+        hintTitle: document.getElementById('hintTitle'),
+        hintText: document.getElementById('hintText'),
+        notesStatus: document.getElementById('notesStatus'),
+        btnNotesMode: document.getElementById('btnNotesMode'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnUndoPair: document.getElementById('btnUndoPair'),
+        btnRedo: document.getElementById('btnRedo'),
+        difficulty: document.getElementById('difficultySelect'),
+        toggleLives: document.getElementById('toggleLives'),
+        toggleInstantCheck: document.getElementById('toggleInstantCheck'),
+        toggleAutoEraseNotes: document.getElementById('toggleAutoEraseNotes'),
+        toggleAutoContrast: document.getElementById('toggleAutoContrast'),
+        hslH: document.getElementById('hslH'),
+        hslS: document.getElementById('hslS'),
+        hslL: document.getElementById('hslL'),
+        hslPreviewBadge: document.getElementById('hslPreviewBadge')
+      };
+
+      const formatTime = (sec) => {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      };
+
+      const getCurrentStateSnapshot = () => ({
+        grid,
+        notes,
+        owners,
+        scores,
+        currentPlayer,
+        mistakes
+      });
+
+      const applyStateSnapshot = (snap) => {
+        grid = snap.grid;
+        notes = snap.notes;
+        owners = snap.owners;
+        scores = snap.scores;
+        currentPlayer = snap.currentPlayer;
+        mistakes = snap.mistakes;
+        isGameOver = false;
+        clearConflictsUI();
+        renderAll();
+      };
+
+      /* ==================== START / NEW GAME ==================== */
+      const startNewGame = (customData = null) => {
+        clearInterval(timerInterval);
+        activeHint = null;
+        el.hintBox.classList.add('hidden');
+        clearConflictsUI();
+
+        if (customData) {
+          puzzle = SudokuEngine.cloneGrid(customData.puzzle);
+          solution = SudokuEngine.cloneGrid(customData.solution);
+        } else {
+          const gen = SudokuEngine.generate(el.difficulty.value);
+          puzzle = gen.puzzle;
+          solution = gen.solution;
+        }
+
+        grid = SudokuEngine.cloneGrid(puzzle);
+        notes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+        owners = Array.from({ length: 9 }, () => Array(9).fill(0));
+        selected = { r: 0, c: 0 };
+        currentPlayer = 1;
+        scores = { 1: 0, 2: 0 };
+        mistakes = 0;
+        totalMoves = 0;
+        correctMoves = 0;
+        secondsElapsed = 0;
+        isPaused = false;
+        isGameOver = false;
+        el.pauseOverlay.classList.add('hidden');
+
+        HistoryEngine.reset(getCurrentStateSnapshot());
+        startTimer();
+        renderAll();
+      };
+
+      const startTimer = () => {
+        clearInterval(timerInterval);
+        el.timer.textContent = formatTime(secondsElapsed);
+        timerInterval = setInterval(() => {
+          if (!isPaused && !isGameOver) {
+            secondsElapsed++;
+            el.timer.textContent = formatTime(secondsElapsed);
+          }
+        }, 1000);
+      };
+
+      /* ==================== FLOATING ALERTS ==================== */
+      const showBanner = (text, variant = 'danger', duration = 2600) => {
+        const div = document.createElement('div');
+        const styles =
+          variant === 'critical'
+            ? 'bg-red-600 text-white border-2 border-yellow-300 shadow-[0_0_25px_rgba(239,68,68,0.85)] animate-bounce'
+            : variant === 'danger'
+            ? 'bg-rose-600 text-white border border-rose-300 shadow-xl'
+            : 'bg-emerald-600 text-white border border-emerald-300 shadow-xl';
+
+        div.className = `px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold tracking-wide text-center transition-all duration-300 ${styles}`;
+        div.textContent = text;
+        el.alertContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transform = 'translateY(-10px)';
+          setTimeout(() => div.remove(), 300);
+        }, duration);
+      };
+
+      /* ==================== CONFLICT VISUALS & SVG LINES ==================== */
+      const clearConflictsUI = () => {
+        if (conflictTimeout) clearTimeout(conflictTimeout);
+        el.conflictSvg.innerHTML = '';
+        document.querySelectorAll('.cell-conflict').forEach((node) => node.classList.remove('cell-conflict'));
+      };
+
+      const triggerConflictVisuals = (r, c, conflicts, message) => {
+        clearConflictsUI();
+        AudioEngine.playConflict();
+        showBanner(message, 'danger');
+
+        const sourceCell = document.querySelector(`.sudoku-cell[data-r="${r}"][data-c="${c}"]`);
+        if (sourceCell) sourceCell.classList.add('cell-conflict');
+
+        const boardRect = el.board3D.getBoundingClientRect();
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        if (sourceCell && conflicts.length > 0) {
+          const sRect = sourceCell.getBoundingClientRect();
+          const x1 = sRect.left - boardRect.left + sRect.width / 2;
+          const y1 = sRect.top - boardRect.top + sRect.height / 2;
+
+          conflicts.forEach((cf) => {
+            const targetCell = document.querySelector(`.sudoku-cell[data-r="${cf.r}"][data-c="${cf.c}"]`);
+            if (targetCell) {
+              targetCell.classList.add('cell-conflict');
+              const tRect = targetCell.getBoundingClientRect();
+              const x2 = tRect.left - boardRect.left + tRect.width / 2;
+              const y2 = tRect.top - boardRect.top + tRect.height / 2;
+
+              const line = document.createElementNS(svgNS, 'line');
+              line.setAttribute('x1', x1);
+              line.setAttribute('y1', y1);
+              line.setAttribute('x2', x2);
+              line.setAttribute('y2', y2);
+              line.setAttribute('class', 'conflict-line');
+              el.conflictSvg.appendChild(line);
+            }
+          });
+        }
+
+        conflictTimeout = setTimeout(() => {
+          clearConflictsUI();
+        }, 1800);
+      };
+
+      /* ==================== SHIMMER COMPLETION WAVE ==================== */
+      const triggerShimmerOnCells = (coords) => {
+        coords.forEach(({ r, c }, idx) => {
+          const cell = document.querySelector(`.sudoku-cell[data-r="${r}"][data-c="${c}"]`);
+          if (cell) {
+            setTimeout(() => {
+              cell.classList.remove('cell-shimmer');
+              void cell.offsetWidth;
+              cell.classList.add('cell-shimmer');
+            }, idx * 35);
+          }
+        });
+      };
+
+      const checkCompletedGroups = (r, c, num) => {
+        let completedCount = 0;
+
+        // Hàng
+        const rowSet = new Set(grid[r]);
+        if (!rowSet.has(0) && rowSet.size === 9) {
+          completedCount++;
+          triggerShimmerOnCells(Array.from({ length: 9 }, (_, i) => ({ r, c: i })));
+        }
+
+        // Cột
+        const colSet = new Set();
+        for (let i = 0; i < 9; i++) colSet.add(grid[i][c]);
+        if (!colSet.has(0) && colSet.size === 9) {
+          completedCount++;
+          triggerShimmerOnCells(Array.from({ length: 9 }, (_, i) => ({ r: i, c })));
+        }
+
+        // Khối 3x3
+        const br = Math.floor(r / 3) * 3;
+        const bc = Math.floor(c / 3) * 3;
+        const boxSet = new Set();
+        const boxCoords = [];
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            boxSet.add(grid[br + i][bc + j]);
+            boxCoords.push({ r: br + i, c: bc + j });
+          }
+        }
+        if (!boxSet.has(0) && boxSet.size === 9) {
+          completedCount++;
+          triggerShimmerOnCells(boxCoords);
+        }
+
+        // Đủ 9 vị trí của chữ số num
+        const digitCoords = [];
+        for (let i = 0; i < 9; i++) {
+          for (let j = 0; j < 9; j++) {
+            if (grid[i][j] === num && grid[i][j] === solution[i][j]) digitCoords.push({ r: i, c: j });
+          }
+        }
+        if (digitCoords.length === 9) {
+          completedCount++;
+          triggerShimmerOnCells(digitCoords);
+        }
+
+        if (completedCount > 0) {
+          AudioEngine.playCompleteGroup();
+        }
+        return completedCount;
+      };
+
+      /* ==================== CORE INPUT HANDLER ==================== */
+      const handleNumberInput = (num) => {
+        if (isPaused || isGameOver) return;
+        const { r, c } = selected;
+        if (puzzle[r][c] !== 0) return; // Không sửa ô đề bài
+
+        const activePlayer = gameMode === '2P' ? currentPlayer : 1;
+        const coordStr = `H${r + 1}-C${c + 1}`;
+
+        // Chế độ Ghi chú nháp
+        if (notesMode) {
+          if (grid[r][c] !== 0) return;
+          if (notes[r][c].has(num)) notes[r][c].delete(num);
+          else notes[r][c].add(num);
+          AudioEngine.playNote();
+
+          const notesList = Array.from(notes[r][c]).sort().join(',');
+          HistoryEngine.push(getCurrentStateSnapshot(), {
+            timeStr: formatTime(secondsElapsed),
+            player: activePlayer,
+            coord: coordStr,
+            actionText: notesList ? `Ghi nháp ${notesList}` : 'Xóa nháp ô',
+            status: 'note'
+          });
+          renderAll();
+          return;
+        }
+
+        // Điền số chính
+        if (grid[r][c] === num) return;
+        totalMoves++;
+        grid[r][c] = num;
+        owners[r][c] = activePlayer;
+        notes[r][c].clear();
+
+        const conflicts = SudokuEngine.getConflicts(grid, r, c, num);
+        const instantCheck = el.toggleInstantCheck.checked;
+        const isWrongAnswer = instantCheck && num !== solution[r][c];
+        const isError = conflicts.length > 0 || isWrongAnswer;
+
+        if (isError) {
+          mistakes++;
+          if (gameMode === '2P') {
+            scores[activePlayer] = Math.max(0, scores[activePlayer] - 5);
+          }
+        } else {
+          correctMoves++;
+          AudioEngine.playPlace();
+
+          // Tự động xóa nháp trùng
+          if (el.toggleAutoEraseNotes.checked) {
+            for (let i = 0; i < 9; i++) {
+              notes[r][i].delete(num);
+              notes[i][c].delete(num);
+            }
+            const br = Math.floor(r / 3) * 3;
+            const bc = Math.floor(c / 3) * 3;
+            for (let i = 0; i < 3; i++) {
+              for (let j = 0; j < 3; j++) notes[br + i][bc + j].delete(num);
+            }
+          }
+
+          const groupsDone = checkCompletedGroups(r, c, num);
+          if (gameMode === '2P') {
+            scores[activePlayer] += 10 + groupsDone * 25;
+          }
+        }
+
+        // Đổi lượt trong chế độ 2P
+        if (gameMode === '2P') {
+          currentPlayer = currentPlayer === 1 ? 2 : 1;
+        }
+
+        HistoryEngine.push(getCurrentStateSnapshot(), {
+          timeStr: formatTime(secondsElapsed),
+          player: activePlayer,
+          coord: coordStr,
+          actionText: `Điền số ${num}`,
+          status: isError ? 'error' : 'valid'
+        });
+
+        activeHint = null;
+        el.hintBox.classList.add('hidden');
+        renderAll(r, c);
+
+        if (isError) {
+          const msg = conflicts.length > 0 ? '⚠️ XUNG ĐỘT! (TRÙNG SỐ)' : '❌ SAI ĐÁP ÁN!';
+          triggerConflictVisuals(r, c, conflicts, msg);
+
+          if (el.toggleLives.checked) {
+            const remainingLives = maxLives - mistakes;
+            if (remainingLives === 1) {
+              setTimeout(() => {
+                showBanner('🚨 CẢNH BÁO! CHỈ CÒN 1 MẠNG CUỐI CÙNG!', 'critical', 3600);
+              }, 350);
+            } else if (remainingLives <= 0) {
+              isGameOver = true;
+              showResultModal(false);
+              return;
+            }
+          }
+        } else {
+          checkVictory();
+        }
+      };
+
+      const handleErase = () => {
+        if (isPaused || isGameOver) return;
+        const { r, c } = selected;
+        if (puzzle[r][c] !== 0) return;
+        if (grid[r][c] === 0 && notes[r][c].size === 0) return;
+
+        grid[r][c] = 0;
+        owners[r][c] = 0;
+        notes[r][c].clear();
+        AudioEngine.playErase();
+
+        HistoryEngine.push(getCurrentStateSnapshot(), {
+          timeStr: formatTime(secondsElapsed),
+          player: gameMode === '2P' ? currentPlayer : 1,
+          coord: `H${r + 1}-C${c + 1}`,
+          actionText: 'Xóa ô',
+          status: 'valid'
+        });
+        clearConflictsUI();
+        renderAll();
+      };
+
+      const checkVictory = () => {
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (grid[r][c] !== solution[r][c]) return false;
+          }
+        }
+        isGameOver = true;
+        AudioEngine.playVictory();
+        launchConfetti();
+        showResultModal(true);
+        return true;
+      };
+
+      /* ==================== RESULT MODAL & CONFETTI ==================== */
+      const showResultModal = (won) => {
+        const modal = document.getElementById('resultModal');
+        document.getElementById('resultIcon').textContent = won ? '🏆' : '💔';
+        document.getElementById('resultTitle').textContent = won ? 'CHÚC MỪNG CHIẾN THẮNG!' : 'HẾT MẠNG! THỬ LẠI NHÉ';
+        document.getElementById('resultSubtitle').textContent = won
+          ? 'Bạn đã chinh phục trọn vẹn bàn cờ Sudoku 3D với tư duy sắc bén!'
+          : 'Bạn đã vượt quá giới hạn 3 lỗi cho phép. Bạn có thể dùng Undo hoặc chơi ván mới.';
+        document.getElementById('resTime').textContent = formatTime(secondsElapsed);
+        document.getElementById('resMistakes').textContent = mistakes;
+        const acc = totalMoves > 0 ? Math.round((correctMoves / totalMoves) * 100) : 100;
+        document.getElementById('resAccuracy').textContent = `${acc}%`;
+
+        const twoPBox = document.getElementById('resTwoPlayerBox');
+        if (gameMode === '2P') {
+          twoPBox.classList.remove('hidden');
+          const winner =
+            scores[1] > scores[2]
+              ? '🥇 Người chơi 1 chiến thắng!'
+              : scores[2] > scores[1]
+              ? '🥇 Người chơi 2 chiến thắng!'
+              : '🤝 Hai người chơi hòa điểm!';
+          twoPBox.innerHTML = `<div>${winner}</div><div class="text-xs opacity-80 mt-1">P1: ${scores[1]} đ — P2: ${scores[2]} đ</div>`;
+        } else {
+          twoPBox.classList.add('hidden');
+        }
+        modal.classList.remove('hidden');
+      };
+
+      const launchConfetti = () => {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const palette = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#06b6d4'];
+        const particles = Array.from({ length: 140 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        }));
+
+        let frames = 0;
+        const animate = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 200) requestAnimationFrame(animate);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+        animate();
+      };
+
+      /* ==================== RENDERING FUNCTIONS ==================== */
+      const renderBoard = (popR = -1, popC = -1) => {
+        el.grid.innerHTML = '';
+        const selectedVal = grid[selected.r][selected.c];
+        const selBoxR = Math.floor(selected.r / 3);
+        const selBoxC = Math.floor(selected.c / 3);
+
+        const hlHex = ThemeColorEngine.getColor('highlight');
+        const hlSoft = ThemeColorEngine.hexToRgba(hlHex, 0.16);
+        const hlSame = ThemeColorEngine.hexToRgba(hlHex, 0.34);
+
+        const givenColor = ThemeColorEngine.getReadableColor(ThemeColorEngine.getColor('given'));
+        const p1Color = ThemeColorEngine.getReadableColor(ThemeColorEngine.getColor('p1'));
+        const p2Color = ThemeColorEngine.getReadableColor(ThemeColorEngine.getColor('p2'));
+        const notesColor = ThemeColorEngine.getReadableColor(ThemeColorEngine.getColor('notes'));
+
+        for (let br = 0; br < 3; br++) {
+          for (let bc = 0; bc < 3; bc++) {
+            const boxEl = document.createElement('div');
+            boxEl.className = 'sudoku-box';
+
+            for (let i = 0; i < 3; i++) {
+              for (let j = 0; j < 3; j++) {
+                const r = br * 3 + i;
+                const c = bc * 3 + j;
+                const cellEl = document.createElement('div');
+                cellEl.className = 'sudoku-cell';
+                cellEl.dataset.r = r;
+                cellEl.dataset.c = c;
+
+                const isSelected = r === selected.r && c === selected.c;
+                const inSamePeer = r === selected.r || c === selected.c || (br === selBoxR && bc === selBoxC);
+                const val = grid[r][c];
+                const isSameDigit = selectedVal !== 0 && val === selectedVal;
+
+                if (isSelected) {
+                  cellEl.classList.add('is-selected');
+                } else if (isSameDigit) {
+                  cellEl.style.background = hlSame;
+                } else if (inSamePeer) {
+                  cellEl.style.background = hlSoft;
+                }
+
+                if (activeHint && activeHint.r === r && activeHint.c === c) {
+                  cellEl.classList.add('cell-hint-target');
+                }
+
+                if (val !== 0) {
+                  const span = document.createElement('span');
+                  span.className = 'cell-value';
+                  if (r === popR && c === popC) span.classList.add('cell-pop');
+                  span.textContent = val;
+
+                  if (puzzle[r][c] !== 0) {
+                    span.style.color = givenColor;
+                  } else {
+                    span.style.color = owners[r][c] === 2 ? p2Color : p1Color;
+                  }
+                  cellEl.appendChild(span);
+                } else if (notes[r][c].size > 0) {
+                  const nGrid = document.createElement('div');
+                  nGrid.className = 'notes-grid';
+                  for (let n = 1; n <= 9; n++) {
+                    const nd = document.createElement('span');
+                    nd.className = 'note-digit';
+                    nd.style.color = notesColor;
+                    nd.textContent = notes[r][c].has(n) ? n : '';
+                    nGrid.appendChild(nd);
+                  }
+                  cellEl.appendChild(nGrid);
+                }
+
+                cellEl.addEventListener('click', () => {
+                  if (isPaused) return;
+                  selected = { r, c };
+                  AudioEngine.playSelect();
+                  renderBoard();
+                });
+
+                boxEl.appendChild(cellEl);
+              }
+            }
+            el.grid.appendChild(boxEl);
+          }
+        }
+      };
+
+      const renderNumpad = () => {
+        el.numpad.innerHTML = '';
+        const counts = Array(10).fill(0);
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const v = grid[r][c];
+            if (v !== 0 && v === solution[r][c]) counts[v]++;
+          }
+        }
+
+        for (let n = 1; n <= 9; n++) {
+          const remaining = Math.max(0, 9 - counts[n]);
+          const done = remaining === 0;
+          const btn = document.createElement('button');
+          btn.className = `glass-panel rounded-xl py-2 sm:py-2.5 flex flex-col items-center justify-center transition active:scale-95 shadow-sm ${
+            done ? 'opacity-35 cursor-default' : 'hover:scale-105 cursor-pointer'
+          }`;
+          btn.innerHTML = `
+            <span class="text-base sm:text-xl font-extrabold leading-none">${n}</span>
+            <span class="text-[10px] font-mono font-bold mt-1 opacity-70">${done ? '✓' : remaining}</span>
+          `;
+          btn.addEventListener('click', () => handleNumberInput(n));
+          el.numpad.appendChild(btn);
+        }
+      };
+
+      const renderStatus = () => {
+        el.mistakes.textContent = mistakes;
+        if (el.toggleLives.checked) {
+          const rem = Math.max(0, maxLives - mistakes);
+          el.lives.textContent = '❤️'.repeat(rem) + '🖤'.repeat(maxLives - rem);
+          el.lives.classList.remove('opacity-40');
+        } else {
+          el.lives.textContent = '∞ Mạng';
+          el.lives.classList.add('opacity-40');
+        }
+
+        // 2P UI
+        if (gameMode === '2P') {
+          el.twoPlayerBar.classList.remove('hidden');
+          const p1Col = ThemeColorEngine.getColor('p1');
+          const p2Col = ThemeColorEngine.getColor('p2');
+          el.p1BadgeDot.style.background = p1Col;
+          el.p2BadgeDot.style.background = p2Col;
+          el.p1Score.textContent = `${scores[1]} đ`;
+          el.p2Score.textContent = `${scores[2]} đ`;
+
+          el.p1Card.style.borderColor = currentPlayer === 1 ? p1Col : 'transparent';
+          el.p1Card.style.background = currentPlayer === 1 ? ThemeColorEngine.hexToRgba(p1Col, 0.14) : 'transparent';
+          el.p2Card.style.borderColor = currentPlayer === 2 ? p2Col : 'transparent';
+          el.p2Card.style.background = currentPlayer === 2 ? ThemeColorEngine.hexToRgba(p2Col, 0.14) : 'transparent';
+        } else {
+          el.twoPlayerBar.classList.add('hidden');
+        }
+
+        // Notes mode button state
+        el.notesStatus.textContent = notesMode ? 'BẬT' : 'TẮT';
+        el.btnNotesMode.style.background = notesMode ? 'var(--accent)' : '';
+        el.btnNotesMode.style.color = notesMode ? 'var(--accent-text)' : '';
+      };
+
+      const renderHistory = () => {
+        const stack = HistoryEngine.getAll();
+        const ptr = HistoryEngine.getPointer();
+        el.historyBadge.textContent = `${ptr} / ${stack.length - 1} bước`;
+        el.btnUndo.disabled = !HistoryEngine.canUndo();
+        el.btnUndoPair.disabled = !(gameMode === '2P' && HistoryEngine.canUndoPair());
+        el.btnRedo.disabled = !HistoryEngine.canRedo();
+
+        el.historyList.innerHTML = '';
+        const p1Col = ThemeColorEngine.getColor('p1');
+        const p2Col = ThemeColorEngine.getColor('p2');
+
+        stack.forEach((item, idx) => {
+          const m = item.meta;
+          const isCurrent = idx === ptr;
+          const isFuture = idx > ptr;
+          const row = document.createElement('button');
+          row.className = `w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2 ${
+            isCurrent
+              ? 'border-amber-500 bg-amber-500/15 font-bold shadow-sm'
+              : isFuture
+              ? 'border-black/5 opacity-45 hover:opacity-80'
+              : 'border-black/10 hover:bg-black/5'
+          }`;
+
+          const dotColor = m.player === 2 ? p2Col : m.player === 1 ? p1Col : '#94a3b8';
+          const statusBadge =
+            m.status === 'error'
+              ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-500 text-[10px] font-bold">Lỗi</span>'
+              : m.status === 'valid'
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">Hợp lệ</span>'
+              : m.status === 'note'
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-500 text-[10px] font-bold">Nháp</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-slate-500/20 text-[10px] font-bold">Gốc</span>';
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotColor}"></span>
+              <div class="truncate">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono opacity-60">#${idx}</span>
+                  <span class="font-bold">${m.coord}</span>
+                  <span class="opacity-85 truncate">${m.actionText}</span>
+                </div>
+                <div class="text-[10px] opacity-60 font-mono">${m.timeStr}${m.player ? ` • P${m.player}` : ''}</div>
+              </div>
+            </div>
+            ${statusBadge}
+          `;
+
+          row.addEventListener('click', () => {
+            const snap = HistoryEngine.jumpTo(idx);
+            if (snap) {
+              AudioEngine.playSelect();
+              applyStateSnapshot(snap);
+            }
+          });
+          el.historyList.appendChild(row);
+        });
+
+        // Tự động cuộn xuống mục hiện tại
+        el.historyList.scrollTop = el.historyList.scrollHeight;
+      };
+
+      const renderColorStudio = () => {
+        const colors = ThemeColorEngine.getColors();
+        const active = ThemeColorEngine.getActiveTarget();
+
+        ['given', 'p1', 'p2', 'notes', 'highlight'].forEach((k) => {
+          const dot = document.getElementById(`dot-${k}`);
+          if (dot) dot.style.background = colors[k];
+        });
+
+        document.querySelectorAll('.color-target-btn').forEach((btn) => {
+          const isAct = btn.dataset.colorTarget === active;
+          btn.style.borderColor = isAct ? 'var(--accent)' : 'rgba(128,128,128,0.25)';
+          btn.style.background = isAct ? 'rgba(128,128,128,0.12)' : 'transparent';
+        });
+
+        const hsl = ThemeColorEngine.hexToHsl(colors[active]);
+        el.hslH.value = hsl.h;
+        el.hslS.value = hsl.s;
+        el.hslL.value = hsl.l;
+        el.hslPreviewBadge.textContent = colors[active].toUpperCase();
+        el.hslPreviewBadge.style.background = colors[active];
+        el.hslPreviewBadge.style.color = hsl.l > 55 ? '#0f172a' : '#ffffff';
+      };
+
+      const renderAll = (popR = -1, popC = -1) => {
+        renderBoard(popR, popC);
+        renderNumpad();
+        renderStatus();
+        renderHistory();
+        renderColorStudio();
+      };
+
+      /* ==================== 3D PARALLAX MOUSE TILT ==================== */
+      const setup3DTilt = () => {
+        const board = el.board3D;
+        board.addEventListener('mousemove', (e) => {
+          if (!is3DMode || isPaused) return;
+          const rect = board.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          const rotY = x * 11;
+          const rotX = -y * 11;
+          board.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        });
+        board.addEventListener('mouseleave', () => {
+          board.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      };
+
+      /* ==================== EVENT BINDINGS ==================== */
+      const bindEvents = () => {
+        // Theme buttons
+        const updateThemeButtons = () => {
+          const cur = ThemeColorEngine.getTheme();
+          document.querySelectorAll('.theme-btn').forEach((b) => {
+            const act = b.dataset.themeBtn === cur;
+            b.style.background = act ? 'var(--accent)' : 'transparent';
+            b.style.color = act ? 'var(--accent-text)' : 'inherit';
+          });
+        };
+        document.querySelectorAll('.theme-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ThemeColorEngine.setTheme(btn.dataset.themeBtn);
+            updateThemeButtons();
+            renderAll();
+          });
+        });
+        updateThemeButtons();
+
+        // 3D / 2D Toggle
+        document.getElementById('btnToggle3D').addEventListener('click', () => {
+          is3DMode = !is3DMode;
+          document.getElementById('label3D').textContent = is3DMode ? '3D Điện ảnh' : '2D Phẳng';
+          el.board3D.classList.toggle('mode-2d', !is3DMode);
+        });
+
+        // Sound Controls
+        document.getElementById('btnMute').addEventListener('click', (e) => {
+          AudioEngine.setMuted(!AudioEngine.isMuted());
+          e.currentTarget.textContent = AudioEngine.isMuted() ? '🔇' : '🔊';
+        });
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+          AudioEngine.setVolume(parseFloat(e.target.value));
+        });
+
+        // 1P / 2P Mode
+        const updateModeButtons = () => {
+          const b1 = document.getElementById('btnMode1P');
+          const b2 = document.getElementById('btnMode2P');
+          b1.style.background = gameMode === '1P' ? 'var(--accent)' : 'transparent';
+          b1.style.color = gameMode === '1P' ? 'var(--accent-text)' : 'inherit';
+          b2.style.background = gameMode === '2P' ? 'var(--accent)' : 'transparent';
+          b2.style.color = gameMode === '2P' ? 'var(--accent-text)' : 'inherit';
+        };
+        document.getElementById('btnMode1P').addEventListener('click', () => {
+          gameMode = '1P';
+          updateModeButtons();
+          renderStatus();
+          renderHistory();
+        });
+        document.getElementById('btnMode2P').addEventListener('click', () => {
+          gameMode = '2P';
+          updateModeButtons();
+          renderStatus();
+          renderHistory();
+        });
+        updateModeButtons();
+
+        // New Game
+        document.getElementById('btnNewGame').addEventListener('click', () => startNewGame());
+
+        // Toggles
+        el.toggleLives.addEventListener('change', () => renderStatus());
+        el.toggleAutoContrast.addEventListener('change', (e) => {
+          ThemeColorEngine.setAutoContrast(e.target.checked);
+          renderAll();
+        });
+
+        // Color Studio Swatches
+        const swatchBox = document.getElementById('curatedSwatches');
+        ThemeColorEngine.CURATED_SWATCHES.forEach((sw) => {
+          const btn = document.createElement('button');
+          btn.className = 'h-7 rounded-lg border border-black/20 hover:scale-110 transition shadow-sm';
+          btn.style.background = sw.hex;
+          btn.title = sw.name;
+          btn.addEventListener('click', () => {
+            ThemeColorEngine.setColor(ThemeColorEngine.getActiveTarget(), sw.hex);
+            renderAll();
+          });
+          swatchBox.appendChild(btn);
+        });
+
+        document.querySelectorAll('.color-target-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ThemeColorEngine.setActiveTarget(btn.dataset.colorTarget);
+            renderColorStudio();
+          });
+        });
+
+        const onHslChange = () => {
+          const hex = ThemeColorEngine.hslToHex(
+            parseInt(el.hslH.value, 10),
+            parseInt(el.hslS.value, 10),
+            parseInt(el.hslL.value, 10)
+          );
+          ThemeColorEngine.setColor(ThemeColorEngine.getActiveTarget(), hex);
+          renderAll();
+        };
+        el.hslH.addEventListener('input', onHslChange);
+        el.hslS.addEventListener('input', onHslChange);
+        el.hslL.addEventListener('input', onHslChange);
+
+        document.getElementById('btnResetColors').addEventListener('click', () => {
+          ThemeColorEngine.resetColors();
+          renderAll();
+        });
+
+        // Pause / Resume
+        const togglePause = () => {
+          if (isGameOver) return;
+          isPaused = !isPaused;
+          el.pauseOverlay.classList.toggle('hidden', !isPaused);
+        };
+        document.getElementById('btnPause').addEventListener('click', togglePause);
+        document.getElementById('btnResume').addEventListener('click', togglePause);
+
+        // Toolbar Actions
+        el.btnNotesMode.addEventListener('click', () => {
+          notesMode = !notesMode;
+          renderStatus();
+        });
+        document.getElementById('btnErase').addEventListener('click', handleErase);
+
+        document.getElementById('btnAutoCandidates').addEventListener('click', () => {
+          if (isPaused || isGameOver) return;
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (grid[r][c] === 0) {
+                notes[r][c] = new Set(SudokuEngine.getCandidates(grid, r, c));
+              }
+            }
+          }
+          AudioEngine.playNote();
+          HistoryEngine.push(getCurrentStateSnapshot(), {
+            timeStr: formatTime(secondsElapsed),
+            player: gameMode === '2P' ? currentPlayer : 1,
+            coord: 'Toàn bàn',
+            actionText: 'Điền nháp tự động',
+            status: 'note'
+          });
+          renderAll();
+        });
+
+        document.getElementById('btnClearNotes').addEventListener('click', () => {
+          if (isPaused || isGameOver) return;
+          for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) notes[r][c].clear();
+          AudioEngine.playErase();
+          renderAll();
+        });
+
+        // Smart Hint
+        document.getElementById('btnSmartHint').addEventListener('click', () => {
+          if (isPaused || isGameOver) return;
+          const hint = SudokuEngine.getSmartHint(grid, solution);
+          if (!hint) return;
+          activeHint = hint;
+          selected = { r: hint.r, c: hint.c };
+          el.hintTitle.textContent = `Gợi ý thông minh • ${hint.technique}`;
+          el.hintText.textContent = hint.reason;
+          el.hintBox.classList.remove('hidden');
+          AudioEngine.playSelect();
+          renderBoard();
+        });
+
+        document.getElementById('btnApplyHint').addEventListener('click', () => {
+          if (!activeHint) return;
+          const { r, c, value } = activeHint;
+          selected = { r, c };
+          notesMode = false;
+          handleNumberInput(value);
+        });
+        document.getElementById('btnCloseHint').addEventListener('click', () => {
+          activeHint = null;
+          el.hintBox.classList.add('hidden');
+          renderBoard();
+        });
+
+        // History Undo / Undo Pair / Redo
+        el.btnUndo.addEventListener('click', () => {
+          const snap = HistoryEngine.undo();
+          if (snap) { AudioEngine.playErase(); applyStateSnapshot(snap); }
+        });
+        el.btnUndoPair.addEventListener('click', () => {
+          const snap = HistoryEngine.undoPair();
+          if (snap) { AudioEngine.playErase(); applyStateSnapshot(snap); }
+        });
+        el.btnRedo.addEventListener('click', () => {
+          const snap = HistoryEngine.redo();
+          if (snap) { AudioEngine.playSelect(); applyStateSnapshot(snap); }
+        });
+
+        // Import / Export Modal
+        const modalIE = document.getElementById('importExportModal');
+        document.getElementById('btnImportExport').addEventListener('click', () => {
+          document.getElementById('exportStringInput').value = SudokuEngine.exportToString(grid);
+          document.getElementById('importErrorMsg').textContent = '';
+          document.getElementById('copyFeedback').textContent = '';
+          modalIE.classList.remove('hidden');
+        });
+        document.getElementById('closeImportModal').addEventListener('click', () => modalIE.classList.add('hidden'));
+        document.getElementById('btnCopyExport').addEventListener('click', () => {
+          const inp = document.getElementById('exportStringInput');
+          inp.select();
+          document.execCommand('copy');
+          document.getElementById('copyFeedback').textContent = '✓ Đã sao chép chuỗi 81 ký tự vào clipboard!';
+        });
+        document.getElementById('btnDoImport').addEventListener('click', () => {
+          const raw = document.getElementById('importStringInput').value;
+          const res = SudokuEngine.importFromString(raw);
+          if (!res.ok) {
+            document.getElementById('importErrorMsg').textContent = res.error;
+            return;
+          }
+          modalIE.classList.add('hidden');
+          startNewGame({ puzzle: res.puzzle, solution: res.solution });
+          showBanner('✓ Đã nhập đề Sudoku thành công!', 'success');
+        });
+
+        // Result Modal buttons
+        document.getElementById('btnResultClose').addEventListener('click', () => {
+          document.getElementById('resultModal').classList.add('hidden');
+        });
+        document.getElementById('btnResultNewGame').addEventListener('click', () => {
+          document.getElementById('resultModal').classList.add('hidden');
+          startNewGame();
+        });
+
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            const snap = HistoryEngine.undo();
+            if (snap) applyStateSnapshot(snap);
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            const snap = HistoryEngine.redo();
+            if (snap) applyStateSnapshot(snap);
+            return;
+          }
+          if (e.code === 'Space') {
+            e.preventDefault();
+            togglePause();
+            return;
+          }
+          if (isPaused) return;
+
+          if (e.key >= '1' && e.key <= '9') {
+            handleNumberInput(parseInt(e.key, 10));
+          } else if (e.key === 'Backspace' || e.key === 'Delete') {
+            handleErase();
+          } else if (e.key.toLowerCase() === 'n') {
+            notesMode = !notesMode;
+            renderStatus();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selected.r = (selected.r + 8) % 9;
+            renderBoard();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selected.r = (selected.r + 1) % 9;
+            renderBoard();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selected.c = (selected.c + 8) % 9;
+            renderBoard();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selected.c = (selected.c + 1) % 9;
+            renderBoard();
+          }
+        });
+      };
+
+      return {
+        init() {
+          setup3DTilt();
+          bindEvents();
+          startNewGame();
+        }
+      };
+    })();
+
+    window.onload = () => {
+      UIController.init();
+    };
+  </script>
+</body>
+</html>

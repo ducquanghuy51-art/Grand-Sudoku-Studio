@@ -1,0 +1,6 @@
+{
+  "name": "Grand Sudoku 3D Studio",
+  "description": "Ứng dụng Sudoku 3D tương tác với 4 chủ đề, bộ chọn màu phổ rộng HSL, gợi ý thông minh, chế độ 1-2 người chơi và lịch sử Time-Travel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
