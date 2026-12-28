@@ -48,6 +48,7 @@ test('erase and pencil are mutually exclusive tools', async ({page}) => {
   await page.getByRole('button',{name:'Xóa'}).click();
   await expect(page.getByRole('button',{name:'Nháp'})).toHaveAttribute('aria-pressed','false');
   await expect(page.getByRole('button',{name:'Xóa'})).toHaveAttribute('aria-pressed','true');
-  await page.getByRole('button',{name:/Hàng \d+, cột \d+, số 4/}).click();
-  await expect(page.getByRole('button',{name:/Hàng \d+, cột \d+, số 4/})).toHaveCount(0);
+  const selected = page.getByRole('group',{name:'Bàn Sudoku 9 nhân 9'}).getByRole('button',{pressed:true});
+  await selected.click();
+  await expect(selected).toHaveAttribute('aria-label',/trống/);
 });
