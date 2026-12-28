@@ -7,7 +7,7 @@ Sudoku 1–2 người chơi, 5 mức độ khó, ghi nháp, hoàn tác, gợi ý
 Cài Node.js 22 và npm, sau đó chạy:
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,10 +30,10 @@ Mặc định GitHub Actions dùng khóa debug tạm thời, vì vậy các lầ
 
 ## Build Android trên máy cá nhân
 
-Cài Node.js 22, JDK 21, Android Studio và Android SDK theo phiên bản trong `android/variables.gradle`. Mở thư mục `android` bằng Android Studio, đồng bộ Gradle và chọn thiết bị để chạy. Hoặc dùng dòng lệnh:
+Cài Node.js 22, JDK 21, Android Studio và Android SDK theo phiên bản trong `android/variables.gradle`. Chạy `npm ci` và `npm run android:sync` trước khi mở thư mục `android` bằng Android Studio. Đồng bộ Gradle và chọn thiết bị để chạy. Hoặc dùng dòng lệnh:
 
 ```sh
-npm install
+npm ci
 npm run android:sync
 cd android
 ./gradlew assembleDebug
@@ -42,7 +42,7 @@ cd android
 
 Trên Windows dùng `gradlew.bat`. APK nằm trong `android/app/build/outputs/apk/debug/`. AAB release chưa ký nằm trong `android/app/build/outputs/bundle/release/`. Để phát hành, cấu hình khóa release riêng trong Android Studio hoặc Gradle và giữ bí mật thông tin ký.
 
-Thư mục `android` chứa dự án Capacitor dựa trên mẫu Android Capacitor 8.0.0. Sau khi thay đổi mã web, chạy lại `npm run android:sync`. Actions xuất thêm `npm-lockfile` để đối chiếu phiên bản phụ thuộc. Có thể dùng lockfile đó với `npm ci` nếu đã đưa vào repository.
+Thư mục `android` chứa dự án Capacitor dựa trên mẫu Android Capacitor 8.0.0. Sau khi thay đổi mã web, chạy lại `npm run android:sync`. Tệp `package-lock.json` khóa phiên bản phụ thuộc dùng cho `npm ci`.
 
 ## Sử dụng offline
 
