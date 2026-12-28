@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
+import { App as NativeApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { useMobileLayout } from './platform/mobile';
+import { touchFeedback } from './platform/feedback';
+import { generateInWorker } from './platform/generate';
+import { readGame, writeGame, readRecords, saveRecord, newGameId, type SavedGame } from './platform/session';
+import { MobileHome } from './components/MobileHome';
+import { MobileGame } from './components/MobileGame';
 import type {
   ActiveConflict,
   AlertMessage,
@@ -71,7 +79,11 @@ function loadPreferences(): StudioPreferences {
       autoContrast: parsed.autoContrast ?? defaults.autoContrast,
       is3DMode: parsed.is3DMode ?? defaults.is3DMode,
       muted: parsed.muted ?? defaults.muted,
-      volume: typeof parsed.volume === 'number' ? parsed.volume : defaults.volume,
+      volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : defaults.volume,
+      mode: parsed.mode === '2P' ? '2P' : '1P',
+      difficulty: parsed.difficulty && ['easy','medium','hard','expert','master'].includes(parsed.difficulty) ? parsed.difficulty : 'medium',
+      livesEnabled: parsed.livesEnabled ?? true, instantCheck: parsed.instantCheck ?? true,
+      autoEraseNotes: parsed.autoEraseNotes ?? true,
     };
   } catch {
     return defaults;
@@ -122,7 +134,17 @@ function createGameBundle(
 }
 
 export default function App() {
+  const mobile = useMobileLayout();
   const initialPrefs = useMemo(() => loadPreferences(), []);
+  const [hasSaved, setHasSaved] = useState(() => { const s = readGame(); return !!s && !s.gameOver; });
+  const [records, setRecords] = useState(readRecords);
+  const [recordsOpen, setRecordsOpen] = useState(false);
+  const gameIdRef = useRef('');
+  if (!gameIdRef.current) gameIdRef.current = newGameId();
+  const sessionRef = useRef<SavedGame | null>(null);
+  const lastSavedBoard = useRef<BoardSnapshot | null>(null);
+  const generatingRef = useRef(false);
+  const [generating, setGenerating] = useState(false);
   const initialGame = useMemo(() => createGameBundle('medium'), []);
 
   // Screen & floating UI states
@@ -142,12 +164,12 @@ export default function App() {
   const [volume, setVolume] = useState<number>(initialPrefs.volume);
 
   // Game setup & rules
-  const [gameMode, setGameMode] = useState<GameMode>('1P');
-  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
+  const [gameMode, setGameMode] = useState<GameMode>(initialPrefs.mode ?? '1P');
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialPrefs.difficulty ?? 'medium');
   const [puzzleDifficulty, setPuzzleDifficulty] = useState<Difficulty>('medium');
-  const [livesEnabled, setLivesEnabled] = useState<boolean>(true);
-  const [instantCheck, setInstantCheck] = useState<boolean>(true);
-  const [autoEraseNotes, setAutoEraseNotes] = useState<boolean>(true);
+  const [livesEnabled, setLivesEnabled] = useState(initialPrefs.livesEnabled ?? true);
+  const [instantCheck, setInstantCheck] = useState(initialPrefs.instantCheck ?? true);
+  const [autoEraseNotes, setAutoEraseNotes] = useState(initialPrefs.autoEraseNotes ?? true);
 
   // Active game state
   const [puzzle, setPuzzle] = useState<Grid>(initialGame.puzzle);
@@ -189,7 +211,7 @@ export default function App() {
           : isPaused
             ? 'paused'
             : 'playing';
-  }, [screen, isPaused, isGameOver]);
+  }, [screen, isPaused, isGameOver, generating]);
 
   // Sync audio engine & persist preferences
   useEffect(() => {
@@ -205,22 +227,42 @@ export default function App() {
         autoContrast,
         is3DMode,
         muted,
-        volume,
+        volume, mode: gameMode, difficulty, livesEnabled, instantCheck, autoEraseNotes,
       };
       window.localStorage.setItem(PREFS_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota issues
     }
-  }, [theme, colors, autoContrast, is3DMode, muted, volume]);
+  }, [theme, colors, autoContrast, is3DMode, muted, volume, gameMode, difficulty, livesEnabled, instantCheck, autoEraseNotes]);
 
   // Game timer (only runs during active play)
   useEffect(() => {
-    if (screen !== 'playing' || isPaused || isGameOver) return;
+    if (screen !== 'playing' || isPaused || isGameOver || generating) return;
     const id = window.setInterval(() => {
       setSecondsElapsed((prev) => prev + 1);
     }, 1000);
     return () => window.clearInterval(id);
   }, [screen, isPaused, isGameOver]);
+
+  // Keep the latest snapshot available for lifecycle and navigation events.
+  if (screen === 'playing') sessionRef.current = {
+    version: 1, id: gameIdRef.current, puzzle, solution, board: boardState, history, pointer: historyPointer,
+    mode: gameMode, difficulty: puzzleDifficulty, livesEnabled, instantCheck, autoEraseNotes,
+    seconds: secondsElapsed, gameOver: isGameOver, notesMode,
+  };
+  useEffect(() => {
+    if (screen !== 'playing' || !sessionRef.current) return;
+    if (lastSavedBoard.current !== boardState || secondsElapsed % 5 === 0 || isPaused || isGameOver) {
+      if (writeGame(sessionRef.current)) setHasSaved(!isGameOver);
+      lastSavedBoard.current = boardState;
+    }
+  }, [screen, boardState, history, historyPointer, secondsElapsed, isPaused, isGameOver, notesMode,
+      gameMode, puzzleDifficulty, livesEnabled, instantCheck, autoEraseNotes, puzzle, solution]);
+  useEffect(() => {
+    if (!resultModal || screen !== 'playing') return;
+    saveRecord({ ...resultModal, id: gameIdRef.current, difficulty: puzzleDifficulty, finishedAt: new Date().toISOString() });
+    setRecords(readRecords());
+  }, [resultModal, screen, puzzleDifficulty]);
 
   // Cleanup timers on unmount
   useEffect(() => {
@@ -276,8 +318,14 @@ export default function App() {
   );
 
   const startNewGame = useCallback(
-    (custom?: { puzzle: Grid; solution: Grid }) => {
-      const bundle = createGameBundle(difficulty, custom);
+    async (custom?: { puzzle: Grid; solution: Grid }) => {
+      if (generatingRef.current) return;
+      generatingRef.current = true; setGenerating(true);
+      try {
+      const generated = custom ?? await generateInWorker(difficulty);
+      const bundle = createGameBundle(difficulty, generated);
+      gameIdRef.current = newGameId();
+      lastSavedBoard.current = null;
       setPuzzle(bundle.puzzle);
       setSolution(bundle.solution);
       setPuzzleDifficulty(difficulty);
@@ -295,8 +343,11 @@ export default function App() {
       setHistoryDrawerOpen(false);
       clearConflict();
       setScreen('playing');
+      } catch {
+        showAlert('Không thể tạo bàn mới. Vui lòng thử lại.', 'danger');
+      } finally { generatingRef.current = false; setGenerating(false); }
     },
-    [difficulty, clearConflict],
+    [difficulty, clearConflict, showAlert],
   );
 
   const handleStartFromTitle = useCallback(() => {
@@ -313,6 +364,8 @@ export default function App() {
   }, [puzzleDifficulty, difficulty, isGameOver, boardState.totalMoves, startNewGame, clearConflict]);
 
   const handleRestartPuzzle = useCallback(() => {
+    gameIdRef.current = newGameId();
+    lastSavedBoard.current = null;
     const freshSnapshot: BoardSnapshot = {
       grid: cloneGrid(puzzle),
       notes: createEmptyNotesGrid(),
@@ -338,12 +391,26 @@ export default function App() {
   }, [puzzle, clearConflict, showAlert]);
 
   const handleBackToTitle = useCallback(() => {
+    if (sessionRef.current) writeGame(sessionRef.current);
     setScreen('title');
     setIsPaused(false);
     setThemeDrawerOpen(false);
     setHistoryDrawerOpen(false);
     setResultModal(null);
     clearConflict();
+  }, [clearConflict]);
+
+  const resumeGame = useCallback(() => {
+    const saved = readGame();
+    if (!saved || saved.gameOver) return;
+    gameIdRef.current = saved.id; lastSavedBoard.current = null;
+    setPuzzle(saved.puzzle); setSolution(saved.solution); setBoardState(saved.board);
+    setHistory(saved.history); setHistoryPointer(saved.pointer);
+    setGameMode(saved.mode); setDifficulty(saved.difficulty); setPuzzleDifficulty(saved.difficulty);
+    setLivesEnabled(saved.livesEnabled); setInstantCheck(saved.instantCheck); setAutoEraseNotes(saved.autoEraseNotes);
+    setSecondsElapsed(saved.seconds); setNotesMode(saved.notesMode); setSelected({ r: 0, c: 0 });
+    setIsGameOver(false); setIsPaused(false); setResultModal(null); setActiveHint(null);
+    setRecordsOpen(false); clearConflict(); setScreen('playing');
   }, [clearConflict]);
 
   const handleTogglePause = useCallback(() => {
@@ -372,6 +439,7 @@ export default function App() {
           nextNotes[r][c] = [...existing, num].sort((a, b) => a - b);
         }
         audioEngine.playNote();
+        touchFeedback('note');
 
         const nextSnapshot: BoardSnapshot = {
           ...boardState,
@@ -415,12 +483,14 @@ export default function App() {
 
       if (isError) {
         nextMistakes++;
+        touchFeedback('error');
         if (gameMode === '2P') {
           nextScores[activePlayer] = Math.max(0, nextScores[activePlayer] - 5);
         }
       } else {
         nextCorrectMoves++;
         audioEngine.playPlace();
+        touchFeedback('place');
 
         if (autoEraseNotes) {
           for (let i = 0; i < 9; i++) {
@@ -510,6 +580,7 @@ export default function App() {
       } else if (isPuzzleSolved(nextGrid, solution)) {
         setIsGameOver(true);
         audioEngine.playVictory();
+        touchFeedback('finish');
         setConfettiTrigger((prev) => prev + 1);
         const acc =
           nextTotalMoves > 0
@@ -643,6 +714,35 @@ export default function App() {
     [history, applySnapshot],
   );
 
+  const lifecycleRef = useRef({ screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, resultModal });
+  lifecycleRef.current = { screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, resultModal };
+  useEffect(() => {
+    const suspend = () => {
+      if (lifecycleRef.current.screen !== 'playing') return;
+      if (sessionRef.current) writeGame(sessionRef.current);
+      if (!lifecycleRef.current.isGameOver) setIsPaused(true);
+    };
+    const visibility = () => { if (document.hidden) suspend(); };
+    document.addEventListener('visibilitychange', visibility);
+    const listeners = Capacitor.isNativePlatform() ? [
+      NativeApp.addListener('appStateChange', ({ isActive }) => { if (!isActive) suspend(); }),
+      NativeApp.addListener('backButton', () => {
+        const s = lifecycleRef.current;
+        if (s.recordsOpen) setRecordsOpen(false);
+        else if (s.themeDrawerOpen) setThemeDrawerOpen(false);
+        else if (s.historyDrawerOpen) setHistoryDrawerOpen(false);
+        else if (s.screen === 'playing' && (s.resultModal || s.isGameOver)) { setResultModal(null); handleBackToTitle(); }
+        else if (s.screen === 'playing' && !s.isPaused) setIsPaused(true);
+        else if (s.screen === 'playing') handleBackToTitle();
+        else void NativeApp.exitApp();
+      }),
+    ] : [];
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      listeners.forEach(p => { void p.then(handle => handle.remove()); });
+    };
+  }, [handleBackToTitle]);
+
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -657,6 +757,7 @@ export default function App() {
       }
 
       if (e.key === 'Escape') {
+        if (recordsOpen) { setRecordsOpen(false); return; }
         if (themeDrawerOpen) {
           setThemeDrawerOpen(false);
           return;
@@ -729,6 +830,7 @@ export default function App() {
     resultModal,
     themeDrawerOpen,
     historyDrawerOpen,
+    recordsOpen,
     isPaused,
     handleStartFromTitle,
     handleUndo,
@@ -745,9 +847,9 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen w-full overflow-hidden">
+      <div className={mobile ? 'grand-mobile' : 'relative min-h-screen w-full overflow-hidden'}>
         {/* Persistent Real Three.js 3D WebGL Scene (Full Viewport, Unobstructed) */}
-        <SudokuScene3D
+        {!mobile && <SudokuScene3D
           variant={screen}
           puzzle={puzzle}
           grid={boardState.grid}
@@ -770,13 +872,34 @@ export default function App() {
           popCell={popCell}
           resetCameraTrigger={resetCameraTrigger}
           victoryTrigger={confettiTrigger}
-        />
+        />}
 
+        {generating && <div className="grand-generation" role="status">Đang tạo bàn Sudoku…</div>}
         <ConfettiCanvas trigger={confettiTrigger} />
         <AlertBanners alerts={alerts} />
 
-        {/* Screen Layer Transitions with Framer Motion */}
-        <AnimatePresence mode="wait">
+        {mobile && (screen === 'title' ? <MobileHome
+          mode={gameMode} difficulty={difficulty} lives={livesEnabled} instant={instantCheck} autoErase={autoEraseNotes}
+          muted={muted} volume={volume} canResume={hasSaved} records={records} recordsOpen={recordsOpen}
+          onMode={setGameMode} onDifficulty={setDifficulty} onLives={setLivesEnabled} onInstant={setInstantCheck}
+          onAutoErase={setAutoEraseNotes} onMute={() => setMuted(v => !v)}
+          onVolume={v => { setVolume(v); if (v > 0) setMuted(false); }}
+          onTheme={() => setThemeDrawerOpen(true)} onStart={() => startNewGame()} onResume={resumeGame}
+          onRecords={setRecordsOpen}
+        /> : <MobileGame
+          board={boardState} puzzle={puzzle} solution={solution} selected={selected} colors={colors}
+          mode={gameMode} difficulty={puzzleDifficulty} seconds={secondsElapsed} paused={isPaused} gameOver={isGameOver}
+          notes={notesMode} instantCheck={instantCheck} lives={livesEnabled} muted={muted} canUndo={historyPointer > 0}
+          hint={activeHint} onSelect={cell => { setSelected(cell); touchFeedback('select'); audioEngine.playSelect(); }}
+          onNumber={handleNumberInput} onNotes={() => { setNotesMode(v => !v); touchFeedback('note'); }}
+          onUndo={handleUndo} onErase={handleErase} onHint={handleSmartHint} onApplyHint={handleApplyHint}
+          onCloseHint={() => setActiveHint(null)} onPause={handleTogglePause} onHome={handleBackToTitle}
+          onRestart={handleRestartPuzzle} onTheme={() => setThemeDrawerOpen(true)} onMute={() => setMuted(v => !v)}
+          onHistory={() => setHistoryDrawerOpen(true)}
+        />)}
+
+        {/* Original desktop game shell */}
+        {!mobile && <AnimatePresence mode="wait">
           {screen === 'title' ? (
             <TitleScreen
               key="title-screen"
@@ -856,9 +979,9 @@ export default function App() {
               </div>
             </motion.div>
           )}
-        </AnimatePresence>
+        </AnimatePresence>}
 
-        {screen === 'playing' && (
+        {!mobile && screen === 'playing' && (
           <BottomDock
             expanded={dockExpanded}
             onToggleExpanded={() => setDockExpanded((prev) => !prev)}
@@ -879,7 +1002,7 @@ export default function App() {
 
         {/* Framer Motion Pause Shield (no backdrop-filter over WebGL!) */}
         <AnimatePresence>
-          {screen === 'playing' && isPaused && !isGameOver && (
+          {!mobile && screen === 'playing' && isPaused && !isGameOver && (
             <motion.div
               key="pause-shield"
               initial={{ opacity: 0 }}
@@ -922,6 +1045,7 @@ export default function App() {
         </AnimatePresence>
 
         <ThemeColorDrawer
+          mobile={mobile}
           open={themeDrawerOpen}
           onClose={() => setThemeDrawerOpen(false)}
           theme={theme}

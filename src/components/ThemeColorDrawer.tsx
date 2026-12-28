@@ -10,6 +10,7 @@ import {
 } from '../utils/themeColor';
 
 interface ThemeColorDrawerProps {
+  mobile?: boolean;
   open: boolean;
   onClose: () => void;
   theme: ThemeId;
@@ -26,6 +27,7 @@ interface ThemeColorDrawerProps {
 }
 
 export function ThemeColorDrawer({
+  mobile = false,
   open,
   onClose,
   theme,
@@ -148,7 +150,7 @@ export function ThemeColorDrawer({
               </div>
 
               {/* 3D / 2D Display Mode */}
-              <div className="flex flex-col gap-2">
+              {!mobile && <div className="flex flex-col gap-2">
                 <span className="text-xs font-bold opacity-75">Góc nhìn bàn cờ</span>
                 <div className="grid grid-cols-2 gap-2">
                   <motion.button
@@ -180,7 +182,7 @@ export function ThemeColorDrawer({
                     <span>2D Phẳng</span>
                   </motion.button>
                 </div>
-              </div>
+              </div>}
 
               {/* Color Palette Section */}
               <div className="flex flex-col gap-3">

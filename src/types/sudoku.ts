@@ -92,4 +92,9 @@ export interface StudioPreferences {
   is3DMode: boolean;
   muted: boolean;
   volume: number;
+  mode?: GameMode;
+  difficulty?: Difficulty;
+  livesEnabled?: boolean;
+  instantCheck?: boolean;
+  autoEraseNotes?: boolean;
 }

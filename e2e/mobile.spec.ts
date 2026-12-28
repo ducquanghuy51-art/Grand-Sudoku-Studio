@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+for (const size of [{width:390,height:844},{width:873,height:393},{width:800,height:1280},{width:1280,height:800}]) {
+  test('touch board fits '+size.width+'x'+size.height, async ({page}) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await page.getByRole('button',{name:'Ván mới'}).click();
+    const board = page.getByRole('group',{name:'Bàn Sudoku 9 nhân 9'});
+    await expect(board).toBeVisible();
+    await expect(board.getByRole('button')).toHaveCount(81);
+    const b = (await board.boundingBox())!;
+    const pad = (await page.getByRole('group',{name:'Bàn phím số'}).boundingBox())!;
+    for (const rect of [b,pad]) {
+      expect(rect.x).toBeGreaterThanOrEqual(0); expect(rect.y).toBeGreaterThanOrEqual(0);
+      expect(rect.x+rect.width).toBeLessThanOrEqual(size.width);
+      expect(rect.y+rect.height).toBeLessThanOrEqual(size.height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  });
+}
+test('notes, undo and resume survive a reload', async ({page}) => {
+  await page.setViewportSize({width:390,height:844}); await page.goto('/');
+  await page.getByRole('button',{name:'Ván mới'}).click();
+  await page.getByRole('button',{name:/Hàng \d+, cột \d+, trống/}).first().click();
+  await page.getByRole('button',{name:'Nháp'}).click();
+  await page.getByRole('button',{name:'Điền số 4'}).click();
+  await expect(page.getByRole('button',{name:/nháp 4/})).toBeVisible();
+  await page.getByRole('button',{name:'Hoàn tác'}).click();
+  await page.getByRole('button',{name:'Trang chủ'}).click();
+  await page.reload();
+  await page.getByRole('button',{name:'Tiếp tục'}).click();
+  await expect(page.getByRole('group',{name:'Bàn Sudoku 9 nhân 9'})).toBeVisible();
+  await page.getByRole('button',{name:'Tạm dừng'}).click();
+  await expect(page.getByRole('dialog',{name:'Tạm dừng'})).toBeVisible();
+});
