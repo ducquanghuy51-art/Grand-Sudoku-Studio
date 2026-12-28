@@ -52,3 +52,26 @@ test('erase and pencil are mutually exclusive tools', async ({page}) => {
   await selected.click();
   await expect(selected).toHaveAttribute('aria-label',/trống/);
 });
+
+test('pencil digits stay large and centered in the cell', async ({page}) => {
+  await page.setViewportSize({width:800,height:1280}); await page.goto('/');
+  await page.getByRole('button',{name:'Ván mới'}).click();
+  await page.getByRole('button',{name:'Nháp'}).click();
+  await page.getByRole('button',{name:/Hàng \d+, cột \d+, trống/}).first().click();
+  await page.getByRole('button',{name:'Điền số 2'}).click();
+  const cell = page.getByRole('group',{name:'Bàn Sudoku 9 nhân 9'}).getByRole('button',{pressed:true});
+  const notes = cell.locator('.grand-notes');
+  await expect(notes).toBeVisible();
+  const ratio = await cell.evaluate(el => {
+    const note = el.querySelector('.grand-notes')!;
+    const a = el.getBoundingClientRect(), b = note.firstElementChild!.getBoundingClientRect();
+    return { size: parseFloat(getComputedStyle(note).fontSize) / a.width,
+      dx: Math.abs((b.left + b.right) / 2 - (a.left + a.right) / 2),
+      dy: Math.abs((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2) };
+  });
+  expect(ratio.size).toBeGreaterThan(0.5);
+  expect(ratio.dx).toBeLessThan(2); expect(ratio.dy).toBeLessThan(2);
+  await page.getByRole('button',{name:'Điền số 7'}).click();
+  await expect(notes).toHaveText('27');
+  await expect(notes.locator('.grand-note-row')).toHaveCount(1);
+});

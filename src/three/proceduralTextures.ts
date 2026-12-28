@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getNoteLayout } from '../utils/noteLayout';
 import type { ThemeId } from '../types/sudoku';
 
 export interface CellFaceParams {
@@ -304,54 +305,20 @@ export function paintCellFaceCanvas(
       ctx.fillRect(size * 0.32, size * 0.78, size * 0.36, 4);
     }
   } else if (params.notes.length > 0) {
-    const notes = params.notes;
-    const count = notes.length;
+    const { rows, scale } = getNoteLayout(params.notes);
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = params.notesColor;
-    ctx.globalAlpha = isDark ? 0.68 : 0.62;
-
-    if (count === 1) {
-      // Single draft digit sits boldly centered & softly faded like a watermark
-      ctx.font = `700 ${Math.round(size * 0.56)}px "Be Vietnam Pro", system-ui, sans-serif`;
-      ctx.fillText(String(notes[0]), size / 2, size / 2 + size * 0.03);
-    } else if (count === 2) {
-      // Two drafts sit centered side by side
-      ctx.font = `700 ${Math.round(size * 0.4)}px "Be Vietnam Pro", system-ui, sans-serif`;
-      ctx.fillText(String(notes[0]), size * 0.31, size / 2 + size * 0.02);
-      ctx.fillText(String(notes[1]), size * 0.69, size / 2 + size * 0.02);
-    } else if (count <= 4) {
-      // 3-4 drafts fill a balanced centered 2×2 grid
-      ctx.font = `700 ${Math.round(size * 0.36)}px "Be Vietnam Pro", system-ui, sans-serif`;
-      const ys = [size * 0.31, size * 0.69];
-      const xs = [size * 0.31, size * 0.69];
-      notes.forEach((d, i) => {
-        const row = Math.floor(i / 2);
-        const col = i % 2;
-        const isLonelyBottom = count === 3 && i === 2;
-        const nx = isLonelyBottom ? size / 2 : xs[col];
-        ctx.fillText(String(d), nx, ys[row] + size * 0.01);
+    ctx.globalAlpha = isDark ? 0.94 : 0.88;
+    ctx.font = `700 ${Math.round(size * scale)}px "Be Vietnam Pro", system-ui, sans-serif`;
+    rows.forEach((row, r) => {
+      const y = size / 2 + (r - (rows.length - 1) / 2) * size * scale;
+      row.forEach((digit, c) => {
+        const x = size / 2 + (c - (row.length - 1) / 2) * size * scale * 0.68;
+        ctx.fillText(String(digit), x, y);
       });
-    } else {
-      // 5-9 drafts use a compact centered flow grid (3 columns, 2 or 3 rows)
-      const cols = 3;
-      const rows = Math.ceil(count / cols);
-      const pad = Math.round(size * 0.07);
-      const cellW = (size - pad * 2) / cols;
-      const cellH = (size - pad * 2) / rows;
-      const fontRatio = count <= 6 ? 0.3 : 0.26;
-      ctx.font = `700 ${Math.round(size * fontRatio)}px "Be Vietnam Pro", system-ui, sans-serif`;
-      notes.forEach((d, i) => {
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        const itemsInRow = row === rows - 1 ? count - row * cols : cols;
-        const rowOffset = ((cols - itemsInRow) * cellW) / 2;
-        const nx = pad + rowOffset + col * cellW + cellW / 2;
-        const ny = pad + row * cellH + cellH / 2 + size * 0.01;
-        ctx.fillText(String(d), nx, ny);
-      });
-    }
+    });
 
     ctx.restore();
   }

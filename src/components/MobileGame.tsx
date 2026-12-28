@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Clock3, Eraser, History, House, Lightbulb, Palette, Pause, Pencil, Play, RotateCcw, Undo2, Volume2, VolumeX } from 'lucide-react';
 import type { BoardSnapshot, CellCoord, ColorPalette, Difficulty, GameMode, Grid, SmartHint } from '../types/sudoku';
 import { formatTime, getConflicts } from '../utils/sudokuEngine';
+import { getNoteLayout } from '../utils/noteLayout';
 
 interface Props {
   board: BoardSnapshot; puzzle: Grid; solution: Grid; selected: CellCoord; colors: ColorPalette;
@@ -13,6 +14,13 @@ interface Props {
   onRestart: () => void; onTheme: () => void; onMute: () => void; onHistory: () => void;
 }
 const labels: Record<Difficulty,string> = { easy:'Dễ', medium:'Vừa', hard:'Khó', expert:'Chuyên gia', master:'Ác mộng' };
+
+function CellNotes({ notes }: { notes: number[] }) {
+  const { rows, scale } = getNoteLayout(notes);
+  return <span className="grand-notes" aria-hidden="true" style={{ '--note-size': (scale * 100) + 'cqw' } as CSSProperties}>
+    {rows.map((row, i) => <span className="grand-note-row" key={i}>{row.map(n => <span key={n}>{n}</span>)}</span>)}
+  </span>;
+}
 
 export function MobileGame(p: Props) {
   const [confirm, setConfirm] = useState(false);
@@ -52,8 +60,7 @@ export function MobileGame(p: Props) {
             return <button key={r+'-'+c} type="button" className={classes} aria-pressed={selected}
               aria-label={'Hàng '+(r+1)+', cột '+(c+1)+(value ? ', số '+value : notes.length ? ', nháp '+notes.join(',') : ', trống')}
               disabled={p.paused || p.gameOver} onClick={() => p.onSelect({r,c})}>
-              {value || (notes.length > 0 && <span className="grand-notes">{Array.from({length:9},(_,i) =>
-                <i key={i}>{notes.includes(i+1) ? i+1 : ''}</i>)}</span>)}
+              {value || (notes.length > 0 && <CellNotes notes={notes}/> )}
             </button>;
           }))}
         </div>
