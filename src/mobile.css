@@ -147,3 +147,48 @@
   .grand-header-actions button { width: 36px; min-height: 40px; }
   .grand-game-meta strong { font-size: 16px; }
 }
+
+/* Home and play controls */
+.grand-mobile .grand-mobile-home { overflow: auto; }
+.grand-mobile .grand-home-card { display: flex; flex-direction: column; width: min(100%, 610px); gap: 22px; padding: clamp(18px,3vw,30px); }
+.grand-mobile .grand-home-brand { align-self: stretch; }
+.grand-logo { color: var(--accent-text); }
+.grand-logo span { display: grid; place-items: center; color: var(--accent-text); background: transparent; font-size: 9px; line-height: 1; }
+.grand-home-level-section h2 { font-size: 14px; font-weight: 750; margin-bottom: 9px; color: var(--text-muted); }
+.grand-mobile .grand-levels { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+.grand-mobile .grand-levels button { min-height: 44px; padding: 5px 3px; white-space: nowrap; font-size: clamp(11px,2.8vw,14px); }
+.grand-mobile .grand-home-actions { display: flex; flex-direction: row; gap: 8px; align-self: stretch; }
+.grand-mobile .grand-home-actions button { flex: 1; min-height: 48px; font-size: 15px; }
+.grand-mobile .grand-home-tools { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+.grand-mobile .grand-home-tools button { min-height: 48px; padding: 4px 2px; flex-direction: column; gap: 3px; font-size: 12px; background: transparent; }
+.grand-home-tools svg, .grand-dialog h2 svg { color: var(--accent); flex: none; }
+.grand-dialog h2 { display: flex; align-items: center; gap: 8px; }
+.grand-dialog .grand-setting-list { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.grand-setting-list label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 14px; }
+.grand-setting-list input { accent-color: var(--accent); }
+.grand-setting-list input[type=range] { width: 45%; }
+.grand-mobile .grand-game-header { justify-content: flex-start; gap: 8px; }
+.grand-game-meta { margin-right: auto; }
+.grand-clock { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; min-height: 40px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--accent); white-space: nowrap; }
+.grand-clock strong { font-size: clamp(17px,2.2vw,22px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-main); }
+.grand-board-wrap { position: relative; }
+.grand-board-pause { position: absolute; inset: 0 0 20px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-main); }
+.grand-board-pause svg { color: var(--accent); }
+.grand-board-pause span { color: var(--text-muted); font-size: 13px; }
+@media (max-width: 560px) {
+  .grand-mobile .grand-levels { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .grand-mobile .grand-levels button { grid-column: span 2; }
+  .grand-mobile .grand-levels button:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (max-width: 600px) {
+  .grand-mobile .grand-game-meta { display: none; }
+  .grand-mobile .grand-game-header { justify-content: space-between; gap: 3px; }
+  .grand-mobile .grand-header-actions { gap: 2px; }
+  .grand-mobile .grand-header-actions button { width: 38px; min-height: 40px; }
+  .grand-clock { padding: 4px 6px; gap: 3px; }
+}
+@media (max-width: 360px) {
+  .grand-mobile .grand-header-actions button { width: 33px; }
+  .grand-mobile .grand-header-actions svg { width: 17px; height: 17px; }
+  .grand-clock svg { width: 14px; }
+}

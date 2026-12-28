@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion';
-import { AlertCircle, Eraser, Heart, Play, User, Users } from 'lucide-react';
-import type { Difficulty, GameMode, ThemeId } from '../types/sudoku';
+import { AlertCircle, Eraser, Heart, Play } from 'lucide-react';
+import type { Difficulty, ThemeId } from '../types/sudoku';
 
 interface TitleScreenProps {
-  gameMode: GameMode;
-  onChangeGameMode: (mode: GameMode) => void;
   difficulty: Difficulty;
   onChangeDifficulty: (difficulty: Difficulty) => void;
   livesEnabled: boolean;
@@ -26,8 +24,6 @@ const DIFFICULTY_PILLS: Array<{ id: Difficulty; label: string }> = [
 ];
 
 export function TitleScreen({
-  gameMode,
-  onChangeGameMode,
   difficulty,
   onChangeDifficulty,
   livesEnabled,
@@ -110,41 +106,6 @@ export function TitleScreen({
           transition={{ delay: 0.14, type: 'spring', stiffness: 250, damping: 24 }}
           className="float-surface rounded-2xl p-5 flex flex-col gap-4"
         >
-          {/* Mode */}
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold opacity-80">Chế độ chơi</span>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Chọn chế độ chơi">
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                type="button"
-                aria-pressed={gameMode === '1P'}
-                onClick={() => onChangeGameMode('1P')}
-                className="py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-                style={{
-                  background: gameMode === '1P' ? 'var(--accent)' : 'var(--bg-subtle)',
-                  color: gameMode === '1P' ? 'var(--accent-text)' : 'var(--text-main)',
-                }}
-              >
-                <User className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>1 Người chơi</span>
-              </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                type="button"
-                aria-pressed={gameMode === '2P'}
-                onClick={() => onChangeGameMode('2P')}
-                className="py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-                style={{
-                  background: gameMode === '2P' ? 'var(--accent)' : 'var(--bg-subtle)',
-                  color: gameMode === '2P' ? 'var(--accent-text)' : 'var(--text-main)',
-                }}
-              >
-                <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>2 Người chơi</span>
-              </motion.button>
-            </div>
-          </div>
-
           {/* Difficulty */}
           <div className="flex flex-col gap-2">
             <span className="text-xs font-bold opacity-80">Độ khó (1 lời giải duy nhất)</span>

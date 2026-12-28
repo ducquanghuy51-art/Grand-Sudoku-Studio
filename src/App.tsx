@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useMobileLayout } from './platform/mobile';
@@ -80,7 +79,7 @@ function loadPreferences(): StudioPreferences {
       is3DMode: parsed.is3DMode ?? defaults.is3DMode,
       muted: parsed.muted ?? defaults.muted,
       volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : defaults.volume,
-      mode: parsed.mode === '2P' ? '2P' : '1P',
+      mode: '1P',
       difficulty: parsed.difficulty && ['easy','medium','hard','expert','master'].includes(parsed.difficulty) ? parsed.difficulty : 'medium',
       livesEnabled: parsed.livesEnabled ?? true, instantCheck: parsed.instantCheck ?? true,
       autoEraseNotes: parsed.autoEraseNotes ?? true,
@@ -136,9 +135,10 @@ function createGameBundle(
 export default function App() {
   const mobile = useMobileLayout();
   const initialPrefs = useMemo(() => loadPreferences(), []);
-  const [hasSaved, setHasSaved] = useState(() => { const s = readGame(); return !!s && !s.gameOver; });
+  const [hasSaved, setHasSaved] = useState(() => { const s = readGame(); return !!s && !s.gameOver && s.mode === '1P'; });
   const [records, setRecords] = useState(readRecords);
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const [homePanel, setHomePanel] = useState<'rules' | 'audio' | null>(null);
   const gameIdRef = useRef('');
   if (!gameIdRef.current) gameIdRef.current = newGameId();
   const sessionRef = useRef<SavedGame | null>(null);
@@ -164,7 +164,7 @@ export default function App() {
   const [volume, setVolume] = useState<number>(initialPrefs.volume);
 
   // Game setup & rules
-  const [gameMode, setGameMode] = useState<GameMode>(initialPrefs.mode ?? '1P');
+  const [gameMode] = useState<GameMode>('1P');
   const [difficulty, setDifficulty] = useState<Difficulty>(initialPrefs.difficulty ?? 'medium');
   const [puzzleDifficulty, setPuzzleDifficulty] = useState<Difficulty>('medium');
   const [livesEnabled, setLivesEnabled] = useState(initialPrefs.livesEnabled ?? true);
@@ -180,6 +180,7 @@ export default function App() {
 
   const [selected, setSelected] = useState<CellCoord>({ r: 0, c: 0 });
   const [notesMode, setNotesMode] = useState<boolean>(false);
+  const [eraseMode, setEraseMode] = useState(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isGameOver, setIsGameOver] = useState<boolean>(false);
   const [secondsElapsed, setSecondsElapsed] = useState<number>(0);
@@ -333,7 +334,7 @@ export default function App() {
       setHistory(bundle.history);
       setHistoryPointer(0);
       setSelected({ r: 0, c: 0 });
-      setNotesMode(false);
+      setNotesMode(false); setEraseMode(false);
       setIsPaused(false);
       setIsGameOver(false);
       setSecondsElapsed(0);
@@ -380,7 +381,7 @@ export default function App() {
     setHistory(createInitialHistory(freshSnapshot));
     setHistoryPointer(0);
     setSelected({ r: 0, c: 0 });
-    setNotesMode(false);
+    setNotesMode(false); setEraseMode(false);
     setIsPaused(false);
     setIsGameOver(false);
     setSecondsElapsed(0);
@@ -402,13 +403,13 @@ export default function App() {
 
   const resumeGame = useCallback(() => {
     const saved = readGame();
-    if (!saved || saved.gameOver) return;
+    if (!saved || saved.gameOver || saved.mode !== '1P') return;
     gameIdRef.current = saved.id; lastSavedBoard.current = null;
     setPuzzle(saved.puzzle); setSolution(saved.solution); setBoardState(saved.board);
     setHistory(saved.history); setHistoryPointer(saved.pointer);
-    setGameMode(saved.mode); setDifficulty(saved.difficulty); setPuzzleDifficulty(saved.difficulty);
+    setDifficulty(saved.difficulty); setPuzzleDifficulty(saved.difficulty);
     setLivesEnabled(saved.livesEnabled); setInstantCheck(saved.instantCheck); setAutoEraseNotes(saved.autoEraseNotes);
-    setSecondsElapsed(saved.seconds); setNotesMode(saved.notesMode); setSelected({ r: 0, c: 0 });
+    setSecondsElapsed(saved.seconds); setNotesMode(saved.notesMode); setEraseMode(false); setSelected({ r: 0, c: 0 });
     setIsGameOver(false); setIsPaused(false); setResultModal(null); setActiveHint(null);
     setRecordsOpen(false); clearConflict(); setScreen('playing');
   }, [clearConflict]);
@@ -421,6 +422,7 @@ export default function App() {
   const handleNumberInput = useCallback(
     (num: number, targetOverride?: CellCoord, forceNormalMode = false) => {
       if (screen !== 'playing' || isPaused || isGameOver) return;
+      setEraseMode(false);
       const { r, c } = targetOverride ?? selected;
       if (puzzle[r][c] !== 0) return;
 
@@ -617,9 +619,9 @@ export default function App() {
     ],
   );
 
-  const handleErase = useCallback(() => {
+  const handleErase = useCallback((target?: CellCoord) => {
     if (screen !== 'playing' || isPaused || isGameOver) return;
-    const { r, c } = selected;
+    const { r, c } = target ?? selected;
     if (puzzle[r][c] !== 0) return;
     if (boardState.grid[r][c] === 0 && boardState.notes[r][c].length === 0) return;
 
@@ -631,6 +633,7 @@ export default function App() {
     nextOwners[r][c] = 0;
     nextNotes[r][c] = [];
     audioEngine.playErase();
+    touchFeedback('note');
 
     const nextSnapshot: BoardSnapshot = {
       ...boardState,
@@ -676,7 +679,7 @@ export default function App() {
   const handleApplyHint = useCallback(() => {
     if (!activeHint) return;
     setSelected({ r: activeHint.r, c: activeHint.c });
-    setNotesMode(false);
+    setNotesMode(false); setEraseMode(false);
     handleNumberInput(activeHint.value, { r: activeHint.r, c: activeHint.c }, true);
   }, [activeHint, handleNumberInput]);
 
@@ -714,8 +717,8 @@ export default function App() {
     [history, applySnapshot],
   );
 
-  const lifecycleRef = useRef({ screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, resultModal });
-  lifecycleRef.current = { screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, resultModal };
+  const lifecycleRef = useRef({ screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, homePanel, resultModal });
+  lifecycleRef.current = { screen, isPaused, isGameOver, themeDrawerOpen, historyDrawerOpen, recordsOpen, homePanel, resultModal };
   useEffect(() => {
     const suspend = () => {
       if (lifecycleRef.current.screen !== 'playing') return;
@@ -728,7 +731,8 @@ export default function App() {
       NativeApp.addListener('appStateChange', ({ isActive }) => { if (!isActive) suspend(); }),
       NativeApp.addListener('backButton', () => {
         const s = lifecycleRef.current;
-        if (s.recordsOpen) setRecordsOpen(false);
+        if (s.homePanel) setHomePanel(null);
+        else if (s.recordsOpen) setRecordsOpen(false);
         else if (s.themeDrawerOpen) setThemeDrawerOpen(false);
         else if (s.historyDrawerOpen) setHistoryDrawerOpen(false);
         else if (s.screen === 'playing' && (s.resultModal || s.isGameOver)) { setResultModal(null); handleBackToTitle(); }
@@ -757,6 +761,7 @@ export default function App() {
       }
 
       if (e.key === 'Escape') {
+        if (homePanel) { setHomePanel(null); return; }
         if (recordsOpen) { setRecordsOpen(false); return; }
         if (themeDrawerOpen) {
           setThemeDrawerOpen(false);
@@ -807,7 +812,7 @@ export default function App() {
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         handleErase();
       } else if (e.key.toLowerCase() === 'n') {
-        setNotesMode((prev) => !prev);
+        setEraseMode(false); setNotesMode((prev) => !prev);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setSelected((prev) => ({ r: (prev.r + 8) % 9, c: prev.c }));
@@ -831,6 +836,7 @@ export default function App() {
     themeDrawerOpen,
     historyDrawerOpen,
     recordsOpen,
+    homePanel,
     isPaused,
     handleStartFromTitle,
     handleUndo,
@@ -857,8 +863,10 @@ export default function App() {
           owners={boardState.owners}
           selected={selected}
           onSelectCell={(coord) => {
+            if (isPaused || isGameOver) return;
             setSelected(coord);
-            audioEngine.playSelect();
+            if (eraseMode) handleErase(coord);
+            else audioEngine.playSelect();
           }}
           gameMode={gameMode}
           is3DMode={is3DMode}
@@ -879,9 +887,9 @@ export default function App() {
         <AlertBanners alerts={alerts} />
 
         {mobile && (screen === 'title' ? <MobileHome
-          mode={gameMode} difficulty={difficulty} lives={livesEnabled} instant={instantCheck} autoErase={autoEraseNotes}
+          panel={homePanel} onPanel={setHomePanel} difficulty={difficulty} lives={livesEnabled} instant={instantCheck} autoErase={autoEraseNotes}
           muted={muted} volume={volume} canResume={hasSaved} records={records} recordsOpen={recordsOpen}
-          onMode={setGameMode} onDifficulty={setDifficulty} onLives={setLivesEnabled} onInstant={setInstantCheck}
+          onDifficulty={setDifficulty} onLives={setLivesEnabled} onInstant={setInstantCheck}
           onAutoErase={setAutoEraseNotes} onMute={() => setMuted(v => !v)}
           onVolume={v => { setVolume(v); if (v > 0) setMuted(false); }}
           onTheme={() => setThemeDrawerOpen(true)} onStart={() => startNewGame()} onResume={resumeGame}
@@ -889,10 +897,10 @@ export default function App() {
         /> : <MobileGame
           board={boardState} puzzle={puzzle} solution={solution} selected={selected} colors={colors}
           mode={gameMode} difficulty={puzzleDifficulty} seconds={secondsElapsed} paused={isPaused} gameOver={isGameOver}
-          notes={notesMode} instantCheck={instantCheck} lives={livesEnabled} muted={muted} canUndo={historyPointer > 0}
-          hint={activeHint} onSelect={cell => { setSelected(cell); touchFeedback('select'); audioEngine.playSelect(); }}
-          onNumber={handleNumberInput} onNotes={() => { setNotesMode(v => !v); touchFeedback('note'); }}
-          onUndo={handleUndo} onErase={handleErase} onHint={handleSmartHint} onApplyHint={handleApplyHint}
+          notes={notesMode} erase={eraseMode} instantCheck={instantCheck} lives={livesEnabled} muted={muted} canUndo={historyPointer > 0}
+          hint={activeHint} onSelect={cell => { setSelected(cell); if (eraseMode) handleErase(cell); else { touchFeedback('select'); audioEngine.playSelect(); } }}
+          onNumber={handleNumberInput} onNotes={() => { setEraseMode(false); setNotesMode(v => !v); touchFeedback('note'); }}
+          onUndo={handleUndo} onErase={() => { setNotesMode(false); setEraseMode(v => !v); touchFeedback('note'); }} onHint={handleSmartHint} onApplyHint={handleApplyHint}
           onCloseHint={() => setActiveHint(null)} onPause={handleTogglePause} onHome={handleBackToTitle}
           onRestart={handleRestartPuzzle} onTheme={() => setThemeDrawerOpen(true)} onMute={() => setMuted(v => !v)}
           onHistory={() => setHistoryDrawerOpen(true)}
@@ -903,8 +911,6 @@ export default function App() {
           {screen === 'title' ? (
             <TitleScreen
               key="title-screen"
-              gameMode={gameMode}
-              onChangeGameMode={setGameMode}
               difficulty={difficulty}
               onChangeDifficulty={setDifficulty}
               livesEnabled={livesEnabled}
@@ -967,8 +973,9 @@ export default function App() {
                   notesMode={notesMode}
                   canUndo={historyPointer > 0}
                   onUndo={handleUndo}
-                  onToggleNotesMode={() => setNotesMode((prev) => !prev)}
-                  onErase={handleErase}
+                  eraseMode={eraseMode}
+                  onToggleNotesMode={() => { setEraseMode(false); setNotesMode(v => !v); }}
+                  onToggleEraseMode={() => { setNotesMode(false); setEraseMode(v => !v); }}
                   onSmartHint={handleSmartHint}
                 />
 
@@ -1000,49 +1007,7 @@ export default function App() {
           />
         )}
 
-        {/* Framer Motion Pause Shield (no backdrop-filter over WebGL!) */}
-        <AnimatePresence>
-          {!mobile && screen === 'playing' && isPaused && !isGameOver && (
-            <motion.div
-              key="pause-shield"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-slate-950/72 flex items-center justify-center p-4"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 8 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-                className="float-surface rounded-3xl px-8 py-6 flex flex-col items-center gap-3 text-center max-w-xs w-full"
-                style={{ background: 'var(--bg-drawer)', color: 'var(--text-main)' }}
-              >
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                  style={{ background: 'var(--bg-subtle)' }}
-                >
-                  <Pause className="w-6 h-6" style={{ color: 'var(--accent)' }} />
-                </div>
-                <h2 className="studio-title text-xl font-extrabold">Đang tạm dừng</h2>
-                <p className="text-xs opacity-75">
-                  Bàn cờ đã được che tạm thời để giữ sự công bằng khi tính giờ.
-                </p>
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  type="button"
-                  onClick={handleTogglePause}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer mt-1"
-                  style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Tiếp tục chơi</span>
-                </motion.button>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!mobile && screen === 'playing' && isPaused && !isGameOver && <div className="fixed inset-0 z-[9] pointer-events-none bg-slate-950/90 flex items-center justify-center text-white" role="status">Đã tạm dừng</div>}
 
         <ThemeColorDrawer
           mobile={mobile}

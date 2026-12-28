@@ -31,5 +31,23 @@ test('notes, undo and resume survive a reload', async ({page}) => {
   await page.getByRole('button',{name:'Tiếp tục'}).click();
   await expect(page.getByRole('group',{name:'Bàn Sudoku 9 nhân 9'})).toBeVisible();
   await page.getByRole('button',{name:'Tạm dừng'}).click();
-  await expect(page.getByRole('dialog',{name:'Tạm dừng'})).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Đã tạm dừng');
+  await expect(page.getByRole('dialog',{name:'Tạm dừng'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Tiếp tục'}).click();
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('erase and pencil are mutually exclusive tools', async ({page}) => {
+  await page.setViewportSize({width:800,height:1280}); await page.goto('/');
+  await expect(page.getByRole('button',{name:/Hai người/})).toHaveCount(0);
+  await page.getByRole('button',{name:'Ván mới'}).click();
+  const cell = page.getByRole('button',{name:/Hàng \d+, cột \d+, trống/}).first();
+  await cell.click(); await page.getByRole('button',{name:'Điền số 4'}).click();
+  await page.getByRole('button',{name:'Nháp'}).click();
+  await expect(page.getByRole('button',{name:'Nháp'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Xóa'}).click();
+  await expect(page.getByRole('button',{name:'Nháp'})).toHaveAttribute('aria-pressed','false');
+  await expect(page.getByRole('button',{name:'Xóa'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:/Hàng \d+, cột \d+, số 4/}).click();
+  await expect(page.getByRole('button',{name:/Hàng \d+, cột \d+, số 4/})).toHaveCount(0);
 });

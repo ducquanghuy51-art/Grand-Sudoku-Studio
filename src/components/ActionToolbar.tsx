@@ -3,19 +3,21 @@ import { Eraser, Lightbulb, Pencil, Undo2 } from 'lucide-react';
 
 interface ActionToolbarProps {
   notesMode: boolean;
+  eraseMode: boolean;
   canUndo: boolean;
   onUndo: () => void;
   onToggleNotesMode: () => void;
-  onErase: () => void;
+  onToggleEraseMode: () => void;
   onSmartHint: () => void;
 }
 
 export function ActionToolbar({
   notesMode,
+  eraseMode,
   canUndo,
   onUndo,
   onToggleNotesMode,
-  onErase,
+  onToggleEraseMode,
   onSmartHint,
 }: ActionToolbarProps) {
   return (
@@ -44,12 +46,14 @@ export function ActionToolbar({
       <motion.button
         whileTap={{ scale: 0.94 }}
         type="button"
-        title="Xóa ô (Backspace / Delete)"
+        aria-pressed={eraseMode}
+        title="Bật/tắt chế độ xóa ô"
         onClick={(e) => {
-          onErase();
+          onToggleEraseMode();
           e.currentTarget.blur();
         }}
-        className="px-3.5 py-2 rounded-full surface-subtle surface-subtle-hover transition-colors text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+        style={{ background: eraseMode ? 'var(--accent)' : 'var(--bg-subtle)', color: eraseMode ? 'var(--accent-text)' : 'var(--text-main)' }}
+        className="px-3.5 py-2 rounded-full transition-colors text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
       >
         <Eraser className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>Xóa</span>
