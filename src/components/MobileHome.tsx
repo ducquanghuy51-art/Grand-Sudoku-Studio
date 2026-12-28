@@ -4,7 +4,7 @@ import type { SudokuRecord } from '../platform/session';
 
 interface Props {
   panel: 'rules' | 'audio' | null; onPanel: (panel: 'rules' | 'audio' | null) => void;
-  difficulty: Difficulty; boolean; instant: boolean; autoErase: boolean;
+  difficulty: Difficulty; lives: boolean; instant: boolean; autoErase: boolean;
   muted: boolean; volume: number; canResume: boolean; records: SudokuRecord[]; recordsOpen: boolean;
   onDifficulty: (v: Difficulty) => void; onLives: (v: boolean) => void; onInstant: (v: boolean) => void;
   onAutoErase: (v: boolean) => void; onMute: () => void; onVolume: (v: number) => void;
